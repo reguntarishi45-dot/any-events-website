@@ -1,0 +1,1149 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { ReactLenis, useLenis } from 'lenis/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { budgetOptions, business, gallery, navLinks, priorityOptions, services, testimonials } from './data.js';
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+const STORY_FRAME_COUNT = 139;
+const frameUrl = index => `/assets/frames/f_${String(index + 1).padStart(3, '0')}.webp`;
+
+function buildWhatsAppUrl(text, rawPhone = business.whatsapp) {
+  const digits = String(rawPhone || business.whatsapp).replace(/\D/g, '');
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+function openWhatsAppRedirect(url) {
+  const inIframe = (() => {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  })();
+
+  if (inIframe) {
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (popup) return;
+  }
+
+  window.location.assign(url);
+}
+
+function LenisGsapBridge() {
+  const lenis = useLenis();
+  useEffect(() => {
+    if (!lenis) return;
+    lenis.on('scroll', ScrollTrigger.update);
+    const onTick = time => lenis.raf(time * 1000);
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      lenis.off('scroll', ScrollTrigger.update);
+      gsap.ticker.remove(onTick);
+    };
+  }, [lenis]);
+  return null;
+}
+
+function usePage(title) {
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
+  useEffect(() => {
+    document.title = `${title} | A'nY EVENTS`;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, behavior: 'auto' });
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [title]);
+}
+
+function Reveal({ children, className = '' }) {
+  useEffect(() => {
+    const items = document.querySelectorAll('.reveal:not(.is-visible)');
+    const io = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+    }), { threshold: .12 });
+    items.forEach(item => io.observe(item));
+    return () => io.disconnect();
+  }, []);
+  return <div className={`reveal ${className}`}>{children}</div>;
+}
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const lenis = useLenis();
+  const isLightHeader = location.pathname !== '/';
+
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open);
+    if (open) lenis?.stop();
+    else lenis?.start();
+    return () => {
+      document.body.classList.remove('menu-open');
+      lenis?.start();
+    };
+  }, [open, lenis]);
+
+  return <header className={`site-header ${isLightHeader ? 'is-light' : ''} ${open ? 'nav-drawer-open' : ''}`.trim()}>
+    <Link className="brand" to="/" aria-label="A'nY EVENTS home"><img src="/assets/any-logo.png" alt="A'nY EVENTS — An Elite & Elegant" /></Link>
+    <nav className={`main-nav ${open ? 'open' : ''}`} aria-label="Main navigation">
+      {navLinks.map(([name, href]) => <NavLink key={href} to={href} end={href === '/'} className={({ isActive }) => isActive ? 'active' : ''}>{name}</NavLink>)}
+      <Link className="nav-book" to="/book">Plan a celebration <span>↗</span></Link>
+    </nav>
+    <button
+      type="button"
+      className={`menu-toggle ${open ? 'on' : ''}`}
+      onClick={() => setOpen(!open)}
+      aria-expanded={open}
+      aria-label={open ? 'Close menu' : 'Open menu'}
+    >
+      <i /><i />
+    </button>
+  </header>;
+}
+
+function Footer() {
+  return <footer className="footer">
+    <div className="footer-top">
+      <img src="/assets/any-logo.png" alt="A'nY EVENTS" />
+      <div>
+        <span className="eyebrow">THE ART OF EXTRAORDINARY EXPERIENCES</span>
+        <h2>Let’s make a<br /><em>moment</em> of it.</h2>
+      </div>
+      <Link className="round-link" to="/book" aria-label="Plan your event">↗</Link>
+    </div>
+
+    <div className="footer-grid">
+      <div className="footer-col">
+        <span className="eyebrow gold">DIRECT CONTACT</span>
+        <a className="footer-link" href={`tel:+${business.phoneRaw}`}>
+          <span>Official</span>
+          <strong>{business.phone}</strong>
+        </a>
+        <a className="footer-link" href={`tel:+${business.partnerPhoneRaw}`}>
+          <span>Partner</span>
+          <strong>{business.partnerPhone}</strong>
+        </a>
+        <a className="footer-link" href={`mailto:${business.email}`}>
+          <span>Email</span>
+          <strong>{business.email}</strong>
+        </a>
+      </div>
+
+      <div className="footer-col">
+        <span className="eyebrow gold">LOCATION &amp; HOURS</span>
+        <p className="footer-address">{business.address}</p>
+        <p className="footer-hours">{business.hours}</p>
+        <a className="under-link light footer-map-link" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+          View on Google Maps <span>↗</span>
+        </a>
+      </div>
+
+      <div className="footer-col">
+        <span className="eyebrow gold">FOLLOW A'N Y EVENTS</span>
+        <a className="footer-social-link" href={business.socials.instagram} target="_blank" rel="noopener noreferrer">
+          <span>Instagram</span>
+          <b>{business.socials.instagramHandle} ↗</b>
+        </a>
+        <a className="footer-social-link" href={business.socials.youtube} target="_blank" rel="noopener noreferrer">
+          <span>YouTube</span>
+          <b>{business.socials.youtubeHandle} ↗</b>
+        </a>
+        <a className="footer-social-link" href={buildWhatsAppUrl("Hello A'nY EVENTS, I would like to enquire about an upcoming celebration.")} target="_blank" rel="noopener noreferrer">
+          <span>WhatsApp Chat</span>
+          <b>Message Directly ↗</b>
+        </a>
+      </div>
+    </div>
+
+    <div className="footer-bottom">
+      <span>© {new Date().getFullYear()} A'nY EVENTS</span>
+      <span>We Make Every Celebration Special · {business.googleRating.toFixed(1)} ★ on Google ({business.googleReviewCount} Reviews)</span>
+      <div>
+        <Link to="/contact">Contact</Link>
+        <Link to="/services">Services</Link>
+        <Link to="/portfolio">Our work</Link>
+        <Link to="/testimonials">Testimonials</Link>
+      </div>
+    </div>
+  </footer>;
+}
+
+function PageIntro({ kicker, title, lead }) { return <section className="page-intro"><span className="eyebrow">{kicker}</span><h1>{title}</h1>{lead && <p>{lead}</p>}</section>; }
+function Photo({ src, alt, className = '', onClick, eager = false }) { return <img className={className} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} onClick={onClick} />; }
+
+function Home() {
+  usePage('Home');
+  const storyRef = useRef(null);
+  const frameBoxRef = useRef(null);
+  const canvasRef = useRef(null);
+  const featureRef = useRef(null);
+  const statementRef = useRef(null);
+
+  useEffect(() => {
+    const storyEl = storyRef.current;
+    const frameBoxEl = frameBoxRef.current;
+    const canvas = canvasRef.current;
+    const featureEl = featureRef.current;
+    const statementEl = statementRef.current;
+    if (!storyEl || !frameBoxEl || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    let cancelled = false;
+    let currentFrameIndex = 0;
+    const images = new Array(STORY_FRAME_COUNT);
+
+    const drawImageCover = img => {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      if (!cw || !ch || !iw || !ih) return;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) * 0.5;
+      const dy = (ch - dh) * 0.44;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    };
+
+    const drawNearest = index => {
+      const clamped = Math.max(0, Math.min(STORY_FRAME_COUNT - 1, index));
+      const direct = images[clamped];
+      if (direct && direct.complete && direct.naturalWidth) {
+        drawImageCover(direct);
+        return;
+      }
+      for (let offset = 1; offset < STORY_FRAME_COUNT; offset++) {
+        const prev = images[clamped - offset];
+        if (prev && prev.complete && prev.naturalWidth) {
+          drawImageCover(prev);
+          return;
+        }
+        const next = images[clamped + offset];
+        if (next && next.complete && next.naturalWidth) {
+          drawImageCover(next);
+          return;
+        }
+      }
+    };
+
+    const syncCanvasSize = () => {
+      const rect = frameBoxEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      drawNearest(currentFrameIndex);
+    };
+
+    const ro = new ResizeObserver(syncCanvasSize);
+    ro.observe(frameBoxEl);
+    syncCanvasSize();
+
+    const loadOrder = [];
+    for (let i = 0; i < STORY_FRAME_COUNT; i += 4) loadOrder.push(i);
+    for (let i = 0; i < STORY_FRAME_COUNT; i++) if (i % 4 !== 0) loadOrder.push(i);
+
+    loadOrder.forEach(i => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (cancelled) return;
+        if (i === currentFrameIndex || i === 0) drawNearest(currentFrameIndex);
+      };
+      img.src = frameUrl(i);
+      images[i] = img;
+    });
+
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const playhead = { frame: 0 };
+      gsap.to(playhead, {
+        frame: STORY_FRAME_COUNT - 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: storyEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.3,
+          invalidateOnRefresh: true,
+        },
+        onUpdate: () => {
+          const nextIdx = Math.round(playhead.frame);
+          if (nextIdx !== currentFrameIndex) {
+            currentFrameIndex = nextIdx;
+            drawNearest(nextIdx);
+          }
+        },
+      });
+    });
+
+    mm.add('(max-width: 760px) and (prefers-reduced-motion: no-preference)', () => {
+      if (featureEl) {
+        const head = featureEl.querySelector('.feature-head');
+        const firstCard = featureEl.querySelector('.feature.large');
+        const firstImg = firstCard?.querySelector('img');
+        const secondCard = featureEl.querySelector('.feature.small');
+        const secondImg = secondCard?.querySelector('img');
+
+        if (head) {
+          gsap.fromTo(head, { y: 22, opacity: 0.25 }, {
+            y: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: featureEl, start: 'top 92%', end: 'top 56%', scrub: 0.45 },
+          });
+        }
+        if (firstCard) {
+          gsap.fromTo(firstCard, { x: '-18vw', opacity: 0.18 }, {
+            x: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: firstCard, start: 'top 92%', end: 'center 56%', scrub: 0.5 },
+          });
+        }
+        if (firstImg) {
+          gsap.fromTo(firstImg, { scale: 1.09 }, {
+            scale: 1, ease: 'none',
+            scrollTrigger: { trigger: firstCard, start: 'top 92%', end: 'bottom 20%', scrub: 0.5 },
+          });
+        }
+        if (secondCard) {
+          gsap.fromTo(secondCard, { x: '18vw', opacity: 0.18 }, {
+            x: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: secondCard, start: 'top 92%', end: 'center 58%', scrub: 0.5 },
+          });
+        }
+        if (secondImg) {
+          gsap.fromTo(secondImg, { scale: 1.09 }, {
+            scale: 1, ease: 'none',
+            scrollTrigger: { trigger: secondCard, start: 'top 92%', end: 'bottom 20%', scrub: 0.5 },
+          });
+        }
+      }
+
+      if (statementEl) {
+        const photoWrap = statementEl.querySelector('.statement-photo');
+        const photoImg = photoWrap?.querySelector('img');
+        const copyCard = statementEl.querySelector('.statement-copy');
+        const indexTag = statementEl.querySelector('.statement-index');
+
+        if (photoWrap) {
+          gsap.fromTo(photoWrap, { y: 28, opacity: 0.3 }, {
+            y: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: statementEl, start: 'top 92%', end: 'center 60%', scrub: 0.5 },
+          });
+        }
+        if (photoImg) {
+          gsap.fromTo(photoImg, { scale: 1.12, yPercent: -4 }, {
+            scale: 1, yPercent: 4, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+          });
+        }
+        if (copyCard) {
+          gsap.fromTo(copyCard, { y: 48, opacity: 0.2 }, {
+            y: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: copyCard, start: 'top 94%', end: 'center 62%', scrub: 0.5 },
+          });
+        }
+        if (indexTag) {
+          gsap.fromTo(indexTag, { y: 14, opacity: 0.25 }, {
+            y: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'center 80%', end: 'bottom 70%', scrub: 0.45 },
+          });
+        }
+      }
+    });
+
+    mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
+      if (featureEl) {
+        const head = featureEl.querySelector('.feature-head');
+        const firstCard = featureEl.querySelector('.feature.large');
+        const firstImg = firstCard?.querySelector('img');
+        const secondCard = featureEl.querySelector('.feature.small');
+        const secondImg = secondCard?.querySelector('img');
+
+        if (head) {
+          gsap.fromTo(head, { y: 26, opacity: 0.25 }, {
+            y: 0, opacity: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: featureEl, start: 'top 90%', end: 'top 52%', scrub: 0.45 },
+          });
+        }
+        if (firstCard) {
+          gsap.fromTo(firstCard, { y: 36, opacity: 0.35 }, {
+            y: -24, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: featureEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (firstImg) {
+          gsap.fromTo(firstImg, { yPercent: -5, scale: 1.09 }, {
+            yPercent: 5, scale: 1, ease: 'none',
+            scrollTrigger: { trigger: featureEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (secondCard) {
+          gsap.fromTo(secondCard, { y: 74, opacity: 0.35 }, {
+            y: -42, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: featureEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (secondImg) {
+          gsap.fromTo(secondImg, { yPercent: 5, scale: 1.11 }, {
+            yPercent: -5, scale: 1, ease: 'none',
+            scrollTrigger: { trigger: featureEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+      }
+
+      if (statementEl) {
+        const photoWrap = statementEl.querySelector('.statement-photo');
+        const photoImg = photoWrap?.querySelector('img');
+        const copyCard = statementEl.querySelector('.statement-copy');
+        const indexTag = statementEl.querySelector('.statement-index');
+
+        if (photoWrap) {
+          gsap.fromTo(photoWrap, { y: 34, opacity: 0.35 }, {
+            y: -30, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (photoImg) {
+          gsap.fromTo(photoImg, { yPercent: -6, scale: 1.12 }, {
+            yPercent: 6, scale: 1.02, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (copyCard) {
+          gsap.fromTo(copyCard, { y: 64, opacity: 0.35 }, {
+            y: -24, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+        if (indexTag) {
+          gsap.fromTo(indexTag, { y: 20, opacity: 0.3 }, {
+            y: -16, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: statementEl, start: 'top bottom', end: 'bottom top', scrub: 0.55 },
+          });
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+      mm.revert();
+    };
+  }, []);
+
+  return <>
+    <div className="video-story" ref={storyRef}>
+      <div className="video-track" aria-hidden="true">
+        <div className="video-stage">
+          <div className="video-frame" ref={frameBoxRef}>
+            <img className="story-poster" src="/assets/frames/f_001.webp" alt="" />
+            <canvas ref={canvasRef} className="story-canvas" />
+          </div>
+          <div className="video-scrim" />
+        </div>
+      </div>
+      <section className="hero">
+        <div className="hero-copy"><span className="eyebrow gold">A'nY Events </span><h1>We make every<br /><em>celebration</em><br />special.</h1><p>From intimate gatherings to grand celebrations, we bring every detail together to create memorable experiences.</p><div className="hero-actions"><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link><Link className="text-link" to="/services">Explore our world <span>↓</span></Link></div></div>
+
+        <div className="hero-bottom"><span></span></div>
+      </section>
+      <section className="intro-section story-intro">
+        <div className="intro-aside"><span className="eyebrow gold">A DIFFERENT KIND OF GATHERING</span><span className="number">01</span></div>
+        <div className="intro-main"><h2>Every occasion has<br />a feeling. <em>We shape</em><br /><em>the setting around it.</em></h2><div className="intro-lower"><p>A'nY EVENTS turns special moments into unforgettable experiences. Whether intimate or grand, the details come together from concept to execution.</p><Link className="under-link light" to="/about">Get to know us <span>↗</span></Link></div></div>
+      </section>
+    </div>
+    <section className="feature-section" ref={featureRef}><div className="feature-head"><span className="eyebrow">MADE FOR THE MOMENT</span><Link className="under-link" to="/services">All services <span>↗</span></Link></div><div className="feature-grid"><Link to="/services?event=Engagements%20%26%20Weddings" className="feature large"><Photo src="/assets/floral-celebration.jpg" alt="Pastel flowers and golden sculptural details at a celebration" /><div><span>01 — THE GATHERING</span><h3>Weddings<br />&amp; engagements</h3></div></Link><Link to="/services?event=Birthday%20Party%20Celebrations" className="feature small"><Photo src="/assets/birthday-display.jpg" alt="Dramatic red and black birthday decor" /><div><span>02 — THE BIG DAY</span><h3>Birthday<br />celebrations</h3></div></Link></div></section>
+    <section className="statement-section" ref={statementRef}><div className="statement-photo"><Photo src="/assets/garden-stage.jpg" alt="Garden stage dressed with flowers and warm lights" /></div><div className="statement-copy"><span className="eyebrow gold">THE A'N Y APPROACH</span><h2>Details make<br />the <em>difference.</em></h2><p>Planning, decoration, flowers, lighting, sound, entertainment and catering—thoughtfully brought together for your celebration.</p><Link className="button button-outline" to="/difference">Discover our approach <b>↗</b></Link></div><span className="statement-index">A'N Y · 02</span></section>
+    <GalleryPreview />
+    <section className="service-strip ivory"><div className="service-strip-head"><span className="eyebrow">THE POSSIBILITIES</span><h2>One celebration.<br /><em>Many thoughtful details.</em></h2><Link className="under-link" to="/services">Explore all services <span>↗</span></Link></div><div className="service-list">{services.slice(0, 5).map((s, i) => <Link key={s.id} to={`/book?event=${encodeURIComponent(s.title)}`}><span>0{i + 1}</span><b>{s.title}</b><span>↗</span></Link>)}</div></section>
+    <section className="quote-section"><span className="eyebrow gold">A NOTE ON WHAT MATTERS</span><h2>“The celebration<br />should feel like <em>yours.”</em></h2><p>That’s where the planning begins.</p><Link className="button button-gold" to="/book">Tell us what you’re imagining <b>↗</b></Link></section>
+  </>;
+}
+
+function GalleryPreview() {
+  const [selected, setSelected] = useState(null);
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const viewportEl = viewportRef.current;
+    const trackEl = trackRef.current;
+    const barEl = barRef.current;
+    if (!sectionEl || !viewportEl || !trackEl) return;
+
+    const getTravel = () => Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth);
+
+    const syncTravel = () => {
+      const travel = getTravel();
+      sectionEl.style.setProperty('--gallery-travel', `${travel}px`);
+      ScrollTrigger.refresh();
+    };
+
+    const ro = new ResizeObserver(syncTravel);
+    ro.observe(viewportEl);
+    ro.observe(trackEl);
+    syncTravel();
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(trackEl, { x: 0 }, {
+        x: () => -getTravel(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            if (barEl) barEl.style.transform = `scaleX(${Math.max(0.08, self.progress)})`;
+          },
+        },
+      });
+    });
+
+    return () => {
+      ro.disconnect();
+      mm.revert();
+    };
+  }, []);
+
+  return <section className="gallery-preview" ref={sectionRef}>
+    <div className="gallery-sticky">
+      <div className="gallery-heading">
+        <div><span className="eyebrow">A FEW CELEBRATION SETTINGS</span><h2>Scenes from<br /><em>the occasion.</em></h2></div>
+        <Link className="under-link" to="/portfolio">View all photographs <span>↗</span></Link>
+      </div>
+      <div className="gallery-viewport" ref={viewportRef}>
+        <div className="preview-pictures" ref={trackRef}>
+          {gallery.map((item, i) => (
+            <button key={item.id} onClick={() => setSelected(item)} className={`preview-img p${i % 3}`} aria-label={`View ${item.caption}`}>
+              <Photo src={item.image} alt={item.alt} eager />
+              <span><b>{item.category}</b><i>0{i + 1} ↗</i></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="gallery-progress" aria-hidden="true"><span ref={barRef} /></div>
+    </div>
+    {selected && <Lightbox item={selected} onClose={() => setSelected(null)} items={gallery} />}
+  </section>;
+}
+
+function About() {
+  usePage('About Us');
+  return <><PageIntro kicker="A'N Y EVENTS · OUR STORY" title={<>The feeling comes<br /><em>first.</em></>} lead="We bring event planning and celebration design together across Hyderabad, taking care of every detail from concept to execution." /><section className="about-image"><Photo src="/assets/wedding-stage.jpg" alt="An elegant celebration stage in ivory and gold" /><span className="image-caption">A celebration setting · supplied photograph</span></section><section className="about-editorial ivory"><div className="editorial-side"><span className="eyebrow">OUR POINT OF VIEW</span></div><div><h2>Not just how it<br />looks. <em>How it feels.</em></h2><p>Every gathering starts with a reason to come together. We listen for what matters to you, then bring planning, decor and atmosphere into one considered experience.</p><p>From a joyful birthday to a grand wedding reception in Hyderabad, each occasion has its own character. The details—from the stage and flowers to the lighting, sound and catering—help give it shape.</p><Link className="under-link" to="/services">See what we can bring together <span>↗</span></Link></div></section><DifferenceBlock /><section className="closing-cta"><span className="eyebrow gold">YOUR OCCASION, YOUR WAY</span><h2>Let’s begin with<br /><em>what matters to you.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></>;
+}
+
+function Services() {
+  usePage('Services');
+  const location = useLocation();
+  const lenis = useLenis();
+  const stackRef = useRef(null);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('event');
+    if (!requested) return;
+    const match = services.find(s => s.title === requested);
+    if (match) {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(match.id);
+        if (el) {
+          if (lenis) lenis.scrollTo(el, { offset: -96 });
+          else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+  }, [location.search, lenis]);
+
+  useEffect(() => {
+    const container = stackRef.current;
+    if (!container) return;
+
+    const slots = gsap.utils.toArray('.service-slot', container);
+    const cards = slots.map(slot => slot.querySelector('.service-card')).filter(Boolean);
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      cards.forEach((card, i) => {
+        const img = card.querySelector('.service-card-media img');
+        if (img) {
+          gsap.fromTo(img, { scale: 1.09 }, {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: slots[i],
+              start: 'top 92%',
+              end: 'top 18%',
+              scrub: 0.45,
+            },
+          });
+        }
+
+        const nextSlot = slots[i + 1];
+        if (nextSlot) {
+          gsap.fromTo(
+            card,
+            { scale: 1, y: 0, opacity: 1, filter: 'brightness(1)' },
+            {
+              scale: 0.94,
+              y: -14,
+              opacity: 0.88,
+              filter: 'brightness(0.84)',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: nextSlot,
+                start: 'top 92%',
+                end: 'top 16%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  return <>
+    <PageIntro kicker="THOUGHTFUL FROM START TO FINISH" title={<>A place for<br /><em>every occasion.</em></>} lead="Explore the celebrations and event details A'nY EVENTS brings together under one roof in Hyderabad." />
+    <section className="services-stack-section" ref={stackRef}>
+      <div className="services-stack-hint">
+        <span className="eyebrow">SCROLL THROUGH OUR 11 CAPABILITIES</span>
+        <span>01 — {String(services.length).padStart(2, '0')}</span>
+      </div>
+      <div className="services-stack">
+        {services.map((s, i) => (
+          <div
+            id={s.id}
+            key={s.id}
+            className="service-slot"
+            style={{
+              '--card-index': i,
+              '--stack-step': Math.min(i, 4),
+              zIndex: i + 1,
+            }}
+          >
+            <article className={`service-card ${i % 2 ? 'is-dark' : 'is-ivory'}`}>
+              <Link to={`/book?event=${encodeURIComponent(s.title)}`} className="service-card-media">
+                <Photo src={s.image} alt={`${s.title}: supplied event photograph`} eager={i < 3} />
+                <span className="image-arrow">↗</span>
+              </Link>
+              <div className="service-card-body">
+                <span className="eyebrow">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')} · {s.category.toUpperCase()}</span>
+                <h2>{s.title}</h2>
+                <p>{s.description}</p>
+                <div className="service-card-actions">
+                  <Link className={`under-link ${i % 2 ? 'light' : ''}`} to={`/book?event=${encodeURIComponent(s.title)}`}>
+                    Enquire about this service <span>↗</span>
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section className="closing-cta stack-cover"><span className="eyebrow gold">NOT SURE WHERE TO BEGIN?</span><h2>Start with the<br /><em>occasion.</em></h2><Link className="button button-gold" to="/book">Tell us about it <b>↗</b></Link></section>
+  </>;
+}
+
+function Lightbox({ item, items, onClose }) {
+  const index = items.findIndex(x => x.id === item.id); const [current, setCurrent] = useState(index);
+  const active = items[current];
+  const lenis = useLenis();
+  useEffect(() => { const key = e => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') setCurrent(n => (n + 1) % items.length); if (e.key === 'ArrowLeft') setCurrent(n => (n - 1 + items.length) % items.length) }; window.addEventListener('keydown', key); document.body.style.overflow = 'hidden'; lenis?.stop(); return () => { window.removeEventListener('keydown', key); document.body.style.overflow = ''; lenis?.start() } }, [items.length, onClose, lenis]);
+  return <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer" onClick={onClose}><button className="lightbox-close" onClick={onClose} aria-label="Close image">×</button><button className="lightbox-prev" onClick={e => { e.stopPropagation(); setCurrent(n => (n - 1 + items.length) % items.length) }} aria-label="Previous image">←</button><figure onClick={e => e.stopPropagation()}><Photo src={active.image} alt={active.alt} /><figcaption>{active.caption}<span>{current + 1} / {items.length}</span></figcaption></figure><button className="lightbox-next" onClick={e => { e.stopPropagation(); setCurrent(n => (n + 1) % items.length) }} aria-label="Next image">→</button></div>;
+}
+
+function Portfolio() {
+  usePage('Our Work');
+  const filters = ['All', 'Weddings', 'Birthdays', 'Engagements', 'Haldi & Mehendi', 'Decorations', 'Floral & Stage']; const [filter, setFilter] = useState('All'); const [selected, setSelected] = useState(null);
+  const filtered = useMemo(() => filter === 'All' ? gallery : gallery.filter(x => x.category === filter), [filter]);
+  return <><PageIntro kicker="A VISUAL JOURNAL" title={<>Settings for<br /><em>celebrating.</em></>} lead="A selection of supplied event photographs showcasing our stage installations, floral artistry, and birthday setups." /><section className="portfolio-section"><div className="filter-row" role="group" aria-label="Filter photographs">{filters.map(x => <button key={x} onClick={() => setFilter(x)} className={filter === x ? 'selected' : ''} aria-pressed={filter === x}>{x}</button>)}</div><div className="portfolio-grid">{filtered.map((item, i) => <button key={item.id} className={`portfolio-item item-${i % 4}`} onClick={() => setSelected(item)} aria-label={`Open ${item.caption}`}><Photo src={item.image} alt={item.alt} /><span><b>{item.category}</b><i>↗</i></span></button>)}</div>{filtered.length === 0 && <p className="empty-state">No supplied photographs in this category yet — reach out on Instagram {business.socials.instagramHandle} for recent setups.</p>}<p className="portfolio-note">More celebration reels and setups are shared regularly on Instagram <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">{business.socials.instagramHandle}</a>.</p></section>{selected && <Lightbox item={selected} items={filtered} onClose={() => setSelected(null)} />}</>;
+}
+
+function DifferenceBlock() {
+  const points = [['01', 'One considered plan', 'Coordinate event planning and the details of the day around your occasion.'], ['02', 'A setting with character', 'Bring theme, stage decoration and floral design into the visual story.'], ['03', 'The atmosphere around it', 'Consider lighting, sound, entertainment and food catering as part of the experience.']];
+  return <section className="difference-block"><div className="difference-heading"><span className="eyebrow">OUR DIFFERENCE</span><h2>Many moving parts.<br /><em>One thoughtful whole.</em></h2></div><div className="difference-points">{points.map(([n, title, body]) => <Reveal key={n} className="difference-point"><span>{n}</span><div><h3>{title}</h3><p>{body}</p></div><b>↗</b></Reveal>)}</div></section>;
+}
+
+function Difference() { usePage('Our Difference'); return <><PageIntro kicker="A'N Y EVENTS · OUR APPROACH" title={<>Considered in<br /><em>every detail.</em></>} lead="An event brings many elements together. We help coordinate the planning, setting and atmosphere around what you want the occasion to feel like." /><DifferenceBlock /><section className="difference-image"><Photo src="/assets/floral-celebration.jpg" alt="Floral celebration installation with layered pastel details" /><div><span className="eyebrow gold">THE DETAILS, IN HARMONY</span><h2>One occasion.<br /><em>All the pieces.</em></h2></div></section><section className="closing-cta"><span className="eyebrow gold">LET’S TALK ABOUT YOUR PLANS</span><h2>Your occasion<br /><em>starts here.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></>; }
+
+function Testimonials() {
+  usePage('Testimonials');
+  return <>
+    <PageIntro
+      kicker="VERIFIED GOOGLE MAPS REVIEWS"
+      title={<>Trusted by<br /><em>our hosts.</em></>}
+      lead={`Rated ${business.googleRating.toFixed(1)} out of 5 stars across ${business.googleReviewCount} verified customer reviews on Google Maps for ${business.googleName}.`}
+    />
+    <section className="testimonials-section">
+      <div className="rating-summary">
+        <div className="rating-score">
+          <strong>{business.googleRating.toFixed(1)}</strong>
+          <div>
+            <span className="stars" aria-label="5 out of 5 stars">★★★★★</span>
+            <p>{business.googleReviewCount} Verified Google Maps Reviews · {business.googleName}</p>
+          </div>
+        </div>
+        <a className="button button-gold" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+          View on Google Maps <b>↗</b>
+        </a>
+      </div>
+
+      <div className="testimonials-grid">
+        {testimonials.map((review, index) => (
+          <Reveal key={review.id} className={`review-card ${index === 0 ? 'featured' : ''}`}>
+            <div className="review-head">
+              <span className="stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}</span>
+              <span className="review-date">{review.date}</span>
+            </div>
+            <blockquote className={review.ratingOnly ? 'is-muted' : ''}>
+              {review.ratingOnly ? review.text : `“${review.text}”`}
+            </blockquote>
+            <div className="review-author">
+              <div>
+                <strong>{review.author}</strong>
+                <span>{review.meta}</span>
+              </div>
+              <span className="review-source">{review.source}</span>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+    <section className="closing-cta">
+      <span className="eyebrow gold">PLAN YOUR CELEBRATION WITH US</span>
+      <h2>Ready to create<br /><em>your moment?</em></h2>
+      <Link className="button button-gold" to="/book">Book your event <b>↗</b></Link>
+    </section>
+  </>;
+}
+
+function Booking() {
+  usePage('Book Your Event');
+  const location = useLocation();
+  const initialEvent = new URLSearchParams(location.search).get('event') || location.state?.event || '';
+  const [step, setStep] = useState(0);
+  const [status, setStatus] = useState('idle');
+  const [error, setError] = useState('');
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [form, setForm] = useState({
+    name: location.state?.name || '',
+    phone: location.state?.phone || '',
+    email: '',
+    event: initialEvent,
+    date: '',
+    venue: '',
+    guests: '',
+    budget: '',
+    priorities: [],
+    requirements: location.state?.requirements || '',
+  });
+
+  useEffect(() => {
+    if (initialEvent) setForm(f => ({ ...f, event: initialEvent }));
+  }, [initialEvent]);
+
+  const update = e => {
+    const { name, value } = e.target;
+    setForm(current => ({ ...current, [name]: value }));
+  };
+
+  const togglePriority = label => {
+    setForm(current => {
+      const exists = current.priorities.includes(label);
+      return {
+        ...current,
+        priorities: exists ? current.priorities.filter(p => p !== label) : [...current.priorities, label],
+      };
+    });
+  };
+
+  const today = (() => {
+    const date = new Date();
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    return date.toISOString().slice(0, 10);
+  })();
+
+  const validateStep = targetStep => {
+    if (targetStep === 0) {
+      if (form.name.trim().length < 2) return 'Please enter your name.';
+      if (!/^[+\d][\d\s().-]{7,18}$/.test(form.phone.trim())) return 'Please enter a valid phone number.';
+      if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return 'Please check your email address.';
+    }
+    if (targetStep === 1) {
+      if (!form.event) return 'Please choose an event type.';
+      if (!form.date) return 'Please choose a preferred date.';
+      if (form.date < today) return 'Choose today or a future date.';
+      if (!form.venue.trim()) return 'Please enter the event location or Hyderabad area.';
+      if (!form.guests || Number(form.guests) < 1) return 'Please enter an approximate guest count.';
+    }
+    if (targetStep === 2) {
+      if (!form.budget) return 'Please select an estimated budget tier based on your priority.';
+    }
+    return '';
+  };
+
+  const next = () => {
+    const issue = validateStep(step);
+    if (issue) { setError(issue); return; }
+    setError('');
+    setStep(step + 1);
+  };
+
+  const createEnquiryMessage = () => [
+    "Hello A'nY EVENTS Team,",
+    '',
+    'I would like to enquire about booking an event:',
+    '',
+    '*Client Details*',
+    `• Name: ${form.name.trim()}`,
+    `• Mobile / WhatsApp: ${form.phone.trim()}`,
+    `• Email: ${form.email.trim() || 'Not provided'}`,
+    '',
+    '*Event Details*',
+    `• Event Type: ${form.event}`,
+    `• Preferred Date: ${form.date}`,
+    `• Approx. Guests: ${form.guests}`,
+    `• Venue / Area: ${form.venue.trim()}`,
+    '',
+    '*Budget & Priorities*',
+    `• Estimated Budget: ${form.budget}`,
+    `• Top Priorities: ${form.priorities.length ? form.priorities.join(', ') : 'Full planner guidance'}`,
+    `• Requirements: ${form.requirements.trim() || 'None specified'}`,
+    '',
+    'Please share availability and next steps. Thank you!',
+  ].join('\n');
+
+  const submit = e => {
+    e.preventDefault();
+    for (let s = 0; s <= 2; s++) {
+      const issue = validateStep(s);
+      if (issue) {
+        if (s !== step) setStep(s);
+        setError(issue);
+        return;
+      }
+    }
+
+    setError('');
+    const message = createEnquiryMessage();
+    const url = buildWhatsAppUrl(message, business.whatsapp);
+    setWhatsappUrl(url);
+    setStatus('success');
+
+    if (business.enquiryEndpoint) {
+      fetch(business.enquiryEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      }).catch(() => {});
+    }
+
+    openWhatsAppRedirect(url);
+  };
+
+  return <>
+    <PageIntro kicker="A GOOD CELEBRATION STARTS WITH A CONVERSATION" title={<>Tell us what<br /><em>you’re imagining.</em></>} lead="Share your celebration details below. Clicking Send enquiry opens WhatsApp directly with our Hyderabad planning team." />
+    <section className="booking-wrap">
+      <div className="booking-aside">
+        <span className="eyebrow">EVENT ENQUIRY</span>
+        <p>Dream it, we plan it, you enjoy it. Choose your priorities and budget tier so we can tailor the right setup.</p>
+        <div className="booking-direct-card">
+          <span className="eyebrow gold">OFFICIAL NUMBERS</span>
+          <a href={`tel:+${business.phoneRaw}`}>Official: {business.phone}</a>
+          <a href={`tel:+${business.partnerPhoneRaw}`}>Partner: {business.partnerPhone}</a>
+          <span>{business.hours}</span>
+        </div>
+        <div className="step-label">0{Math.min(step + 1, 3)} <span>/ 03</span></div>
+      </div>
+
+      <form className="booking-form" onSubmit={submit} noValidate>
+        {status === 'success' ? (
+          <div className="form-result">
+            <span className="eyebrow gold">WHATSAPP ENQUIRY READY</span>
+            <h2>Thank you, {form.name.trim().split(' ')[0]}.</h2>
+            <p>Redirecting to WhatsApp chat with {business.googleName} ({business.phone}) using your pre-filled enquiry template. If WhatsApp did not open automatically, tap below:</p>
+            <div className="form-result-actions">
+              <a className="button button-gold" href={whatsappUrl}>Open WhatsApp Chat <b>↗</b></a>
+              <a className="button button-outline" href={buildWhatsAppUrl(createEnquiryMessage(), business.partnerPhoneRaw)}>Message Partner ({business.partnerPhone}) <b>↗</b></a>
+            </div>
+            <button type="button" className="text-button" onClick={() => { setStatus('idle'); setStep(0); }}>← Edit or submit another enquiry</button>
+          </div>
+        ) : <>
+          <div className="progress"><span style={{ width: `${(step + 1) * 33.33}%` }}></span></div>
+          {step === 0 && (
+            <div className="form-step">
+              <span className="eyebrow">01 · YOUR DETAILS</span>
+              <h2>Who are we<br /><em>celebrating with?</em></h2>
+              <label>Full name<input autoComplete="name" name="name" value={form.name} onChange={update} placeholder="Your name" required /></label>
+              <div className="form-two">
+                <label>Mobile / WhatsApp number<input autoComplete="tel" type="tel" name="phone" value={form.phone} onChange={update} placeholder="+91 …" required /></label>
+                <label>Email <small>optional</small><input autoComplete="email" type="email" name="email" value={form.email} onChange={update} placeholder="you@example.com" /></label>
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
+            <div className="form-step">
+              <span className="eyebrow">02 · THE OCCASION</span>
+              <h2>Let’s picture<br /><em>the day.</em></h2>
+              <label>Event type<select name="event" value={form.event} onChange={update} required><option value="">Choose an occasion</option>{services.map(s => <option key={s.id} value={s.title}>{s.title}</option>)}</select></label>
+              <div className="form-two">
+                <label>Preferred date<input type="date" min={today} name="date" value={form.date} onChange={update} onInput={update} required /></label>
+                <label>Approx. guests<input type="number" min="1" name="guests" value={form.guests} onChange={update} placeholder="e.g. 150" required /></label>
+              </div>
+              <label>Event location / venue<input name="venue" value={form.venue} onChange={update} placeholder="Area or function hall in Hyderabad (e.g. Toli Chowki, Banjara Hills)" required /></label>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="form-step">
+              <span className="eyebrow">03 · BUDGET &amp; PRIORITIES</span>
+              <h2>Prioritise what<br /><em>matters most.</em></h2>
+              <div className="priority-group">
+                <span className="priority-heading">YOUR TOP PRIORITIES <small>select any that apply</small></span>
+                <div className="priority-chips">
+                  {priorityOptions.map(option => {
+                    const active = form.priorities.includes(option);
+                    return (
+                      <button
+                        type="button"
+                        key={option}
+                        onClick={() => togglePriority(option)}
+                        className={`priority-chip ${active ? 'selected' : ''}`}
+                        aria-pressed={active}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <label>
+                Estimated budget (select by priority)
+                <select name="budget" value={form.budget} onChange={update} required>
+                  <option value="">Choose budget tier by priority</option>
+                  {budgetOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
+              </label>
+              <label>Requirements or special requests<textarea rows="4" name="requirements" value={form.requirements} onChange={update} placeholder="Share colour palette, theme, stage size, catering needs or questions…" /></label>
+              <p className="whatsapp-hint">Clicking <strong>Send enquiry</strong> redirects to WhatsApp ({business.phone}) with this enquiry pre-filled.</p>
+            </div>
+          )}
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="form-actions">
+            {step > 0 ? <button type="button" className="text-button" onClick={() => { setStep(step - 1); setError(''); }}>← Previous</button> : <span />}
+            {step < 2 ? <button type="button" className="button button-gold" onClick={next}>Continue <b>↗</b></button> : <button type="submit" className="button button-gold">Send enquiry on WhatsApp <b>↗</b></button>}
+          </div>
+        </>}
+      </form>
+    </section>
+    <p className="privacy-note">Enquiries sent from this page open a direct WhatsApp conversation with {business.googleName} ({business.phone}) — Al Hasnath Colony, Toli Chowki, Hyderabad.</p>
+  </>;
+}
+
+function Contact() {
+  usePage('Contact Us');
+  const navigate = useNavigate();
+  const [quick, setQuick] = useState({ name: '', phone: '', occasion: '', message: '' });
+  const [error, setError] = useState('');
+  const [sentUrl, setSentUrl] = useState('');
+
+  const updateQuick = e => {
+    const { name, value } = e.target;
+    setQuick(prev => ({ ...prev, [name]: value }));
+  };
+
+  const sendQuickNote = e => {
+    e.preventDefault();
+    if (quick.name.trim().length < 2) { setError('Please enter your name.'); return; }
+    if (!/^[+\d][\d\s().-]{7,18}$/.test(quick.phone.trim())) { setError('Please enter a valid mobile or WhatsApp number.'); return; }
+    if (quick.message.trim().length < 4) { setError('Please write a quick note or question.'); return; }
+
+    setError('');
+    const template = [
+      "Hello A'nY EVENTS Team,",
+      '',
+      'Quick Contact Note:',
+      `• Name: ${quick.name.trim()}`,
+      `• Phone: ${quick.phone.trim()}`,
+      quick.occasion ? `• Occasion: ${quick.occasion}` : null,
+      `• Message: ${quick.message.trim()}`,
+    ].filter(Boolean).join('\n');
+
+    const url = buildWhatsAppUrl(template, business.whatsapp);
+    setSentUrl(url);
+    openWhatsAppRedirect(url);
+  };
+
+  const goToBookingForm = () => {
+    navigate('/book', {
+      state: {
+        name: quick.name,
+        phone: quick.phone,
+        event: quick.occasion,
+        requirements: quick.message,
+      },
+    });
+  };
+
+  return <>
+    <PageIntro
+      kicker="A'N Y EVENTS · GET IN TOUCH"
+      title={<>Let’s talk about<br /><em>your occasion.</em></>}
+      lead="Visit us in Al Hasnath Colony, Toli Chowki, call our planning desk directly, or send us a quick note below."
+    />
+
+    <section className="contact-layout">
+      <div className="contact-note">
+        <span className="eyebrow">SEND US A QUICK NOTE</span>
+        <h2>A few words<br />can start <em>it all.</em></h2>
+        <p>Have a quick question about dates, decor packages, or availability? Send us a quick WhatsApp message or open our full multi-step event booking form.</p>
+
+        <form className="quick-note-form" onSubmit={sendQuickNote} noValidate>
+          <div className="quick-two">
+            <label>
+              Your name
+              <input name="name" value={quick.name} onChange={updateQuick} placeholder="Full name" required />
+            </label>
+            <label>
+              Mobile / WhatsApp
+              <input type="tel" name="phone" value={quick.phone} onChange={updateQuick} placeholder="+91 …" required />
+            </label>
+          </div>
+          <label>
+            Occasion <small>(optional)</small>
+            <select name="occasion" value={quick.occasion} onChange={updateQuick}>
+              <option value="">Select occasion if known</option>
+              {services.map(s => <option key={s.id} value={s.title}>{s.title}</option>)}
+            </select>
+          </label>
+          <label>
+            Quick note
+            <textarea rows="3" name="message" value={quick.message} onChange={updateQuick} placeholder="Share your date, area in Hyderabad, or question…" required />
+          </label>
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {sentUrl && (
+            <p className="form-notice quick-sent" role="status">
+              Quick note prepared for WhatsApp ({business.phone}).{' '}
+              <a href={sentUrl} target="_blank" rel="noopener noreferrer">Open WhatsApp again ↗</a>
+            </p>
+          )}
+
+          <div className="quick-actions">
+            <button type="submit" className="button button-gold">Send message <b>↗</b></button>
+            <button type="button" className="button button-dark-outline" onClick={goToBookingForm}>Full event booking form <b>→</b></button>
+          </div>
+        </form>
+      </div>
+
+      <div className="contact-details">
+        <div>
+          <span className="eyebrow">OFFICIAL PHONE &amp; PARTNER CONTACT</span>
+          <p><a href={`tel:+${business.phoneRaw}`}>{business.phone}</a> <small className="inline-badge">Official · WhatsApp</small></p>
+          <p><a href={`tel:+${business.partnerPhoneRaw}`}>{business.partnerPhone}</a> <small className="inline-badge">Partner</small></p>
+          <small>Call or message daily between {business.hours}.</small>
+        </div>
+
+        <div>
+          <span className="eyebrow">EMAIL</span>
+          <p><a href={`mailto:${business.email}`}>{business.email}</a></p>
+          <small>Send venue layouts, inspiration boards, or detailed proposals anytime.</small>
+        </div>
+
+        <div>
+          <span className="eyebrow">ADDRESS · HYDERABAD</span>
+          <p>{business.address}</p>
+          <small>Plus Code: {business.plusCode} · {business.bio}</small>
+          <a className="under-link contact-inline-link" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+            Open pin in Google Maps <span>↗</span>
+          </a>
+        </div>
+
+        <div>
+          <span className="eyebrow">SOCIAL CHANNELS</span>
+          <div className="contact-social-links">
+            <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram · {business.socials.instagramHandle} ↗</a>
+            <a href={business.socials.youtube} target="_blank" rel="noopener noreferrer">YouTube · {business.socials.youtubeHandle} ↗</a>
+          </div>
+          <small>Follow recent stage setups, wedding highlights, and reels across Hyderabad.</small>
+        </div>
+      </div>
+    </section>
+
+    <section className="contact-map-section">
+      <div className="contact-map-head">
+        <div>
+          <span className="eyebrow">GOOGLE MAPS LOCATION</span>
+          <h2>Al Hasnath Colony,<br /><em>Toli Chowki.</em></h2>
+        </div>
+        <a className="under-link" href={business.mapsUrl} target="_blank" rel="noopener noreferrer">
+          Get directions on Google Maps <span>↗</span>
+        </a>
+      </div>
+      <div className="map-frame">
+        <iframe
+          title="A'nY Event planner location on Google Maps"
+          src={business.mapsEmbedUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+      </div>
+    </section>
+
+    <section className="contact-bottom">
+      <span className="eyebrow gold">READY WHEN YOU ARE</span>
+      <h2>Let’s make it<br /><em>yours.</em></h2>
+      <Link className="under-link light" to="/book">Begin an event enquiry <span>↗</span></Link>
+    </section>
+  </>;
+}
+
+function NotFound() { usePage('Page not found'); return <section className="not-found"><span className="eyebrow">404 · NOT ON THE GUEST LIST</span><h1>Let’s find<br /><em>our way back.</em></h1><Link className="button button-gold" to="/">Return home <b>↗</b></Link></section>; }
+
+export default function App() {
+  const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return <ReactLenis root autoRaf={false} options={{ lerp: reducedMotion ? 1 : 0.08, smoothWheel: !reducedMotion, wheelMultiplier: 0.9 }}>
+    <LenisGsapBridge />
+    <Header />
+    <main className="page-main">
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/difference" element={<Difference />} />
+        <Route path="/testimonials" element={<Testimonials />} />
+        <Route path="/book" element={<Booking />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </main>
+    <Footer />
+  </ReactLenis>;
+}
