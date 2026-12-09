@@ -702,13 +702,13 @@ a.under-link.light span {
 .feature-section::after {
     content: '';
     position: absolute;
-    left: -18vw;
-    bottom: -240px;
-    width: 74vw;
-    height: 480px;
+    left: -26vw;
+    bottom: -260px;
+    width: 56vw;
+    height: 520px;
     pointer-events: none;
     z-index: 1;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.24) 0%, rgba(232, 213, 163, 0.11) 42%, rgba(255, 255, 255, 0.03) 72%, rgba(255, 255, 255, 0) 100%)
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28) 0%, rgba(232, 213, 163, 0.14) 38%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0) 100%)
 }
 
 .feature-head,
@@ -817,13 +817,13 @@ a.under-link.light span {
 .statement-section::before {
     content: '';
     position: absolute;
-    left: -18vw;
-    top: -240px;
-    width: 74vw;
-    height: 480px;
+    left: -26vw;
+    top: -260px;
+    width: 56vw;
+    height: 520px;
     pointer-events: none;
     z-index: 0;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.24) 0%, rgba(232, 213, 163, 0.11) 42%, rgba(255, 255, 255, 0.03) 72%, rgba(255, 255, 255, 0) 100%)
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.28) 0%, rgba(232, 213, 163, 0.14) 38%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0) 100%)
 }
 
 .statement-photo {
