@@ -15,3 +15,9 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# wrangler & cloudflare build artifacts
+.cloudflare/
+.wrangler
+.dev.vars*
+!.dev.vars.example

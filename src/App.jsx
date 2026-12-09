@@ -55,11 +55,75 @@ function usePage(title) {
   lenisRef.current = lenis;
   useEffect(() => {
     document.title = `${title} | A'nY EVENTS`;
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
-    else window.scrollTo({ top: 0, behavior: 'auto' });
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+      lenisRef.current.resize();
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    const rafId = requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+    });
+    const timerId = setTimeout(() => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+    }, 180);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+    };
   }, [title]);
+}
+
+function usePageScrollEffects(scopeRef, deps = []) {
+  useEffect(() => {
+    const scope = scopeRef.current;
+    if (!scope) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.utils.toArray('[data-scrub-media]', scope).forEach(wrap => {
+        const img = wrap.querySelector('img') || wrap;
+        gsap.fromTo(
+          img,
+          { yPercent: -6, scale: 1.09 },
+          {
+            yPercent: 6,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: wrap,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.45,
+            },
+          },
+        );
+      });
+
+      gsap.utils.toArray('[data-scrub-lift]', scope).forEach(el => {
+        gsap.fromTo(
+          el,
+          { y: 26, opacity: 0.45 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 94%',
+              end: 'top 64%',
+              scrub: 0.4,
+            },
+          },
+        );
+      });
+    });
+
+    return () => mm.revert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }
 
 function Reveal({ children, className = '' }) {
@@ -549,7 +613,9 @@ function GalleryPreview() {
 
 function About() {
   usePage('About Us');
-  return <><PageIntro kicker="A'N Y EVENTS · OUR STORY" title={<>The feeling comes<br /><em>first.</em></>} lead="We bring event planning and celebration design together across Hyderabad, taking care of every detail from concept to execution." /><section className="about-image"><Photo src="/assets/wedding-stage.jpg" alt="An elegant celebration stage in ivory and gold" /><span className="image-caption">A celebration setting · supplied photograph</span></section><section className="about-editorial ivory"><div className="editorial-side"><span className="eyebrow">OUR POINT OF VIEW</span></div><div><h2>Not just how it<br />looks. <em>How it feels.</em></h2><p>Every gathering starts with a reason to come together. We listen for what matters to you, then bring planning, decor and atmosphere into one considered experience.</p><p>From a joyful birthday to a grand wedding reception in Hyderabad, each occasion has its own character. The details—from the stage and flowers to the lighting, sound and catering—help give it shape.</p><Link className="under-link" to="/services">See what we can bring together <span>↗</span></Link></div></section><DifferenceBlock /><section className="closing-cta"><span className="eyebrow gold">YOUR OCCASION, YOUR WAY</span><h2>Let’s begin with<br /><em>what matters to you.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></>;
+  const pageRef = useRef(null);
+  usePageScrollEffects(pageRef);
+  return <div ref={pageRef}><PageIntro kicker="A'N Y EVENTS · OUR STORY" title={<>The feeling comes<br /><em>first.</em></>} lead="We bring event planning and celebration design together across Hyderabad, taking care of every detail from concept to execution." /><section className="about-image" data-scrub-media="true"><Photo src="/assets/wedding-stage.jpg" alt="An elegant celebration stage in ivory and gold" eager /><span className="image-caption">A celebration setting · supplied photograph</span></section><section className="about-editorial ivory" data-scrub-lift="true"><div className="editorial-side"><span className="eyebrow">OUR POINT OF VIEW</span></div><div><h2>Not just how it<br />looks. <em>How it feels.</em></h2><p>Every gathering starts with a reason to come together. We listen for what matters to you, then bring planning, decor and atmosphere into one considered experience.</p><p>From a joyful birthday to a grand wedding reception in Hyderabad, each occasion has its own character. The details—from the stage and flowers to the lighting, sound and catering—help give it shape.</p><Link className="under-link" to="/services">See what we can bring together <span>↗</span></Link></div></section><DifferenceBlock /><section className="closing-cta"><span className="eyebrow gold">YOUR OCCASION, YOUR WAY</span><h2>Let’s begin with<br /><em>what matters to you.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></div>;
 }
 
 function Services() {
@@ -677,9 +743,11 @@ function Lightbox({ item, items, onClose }) {
 
 function Portfolio() {
   usePage('Our Work');
+  const pageRef = useRef(null);
   const filters = ['All', 'Weddings', 'Birthdays', 'Engagements', 'Haldi & Mehendi', 'Decorations', 'Floral & Stage']; const [filter, setFilter] = useState('All'); const [selected, setSelected] = useState(null);
   const filtered = useMemo(() => filter === 'All' ? gallery : gallery.filter(x => x.category === filter), [filter]);
-  return <><PageIntro kicker="A VISUAL JOURNAL" title={<>Settings for<br /><em>celebrating.</em></>} lead="A selection of supplied event photographs showcasing our stage installations, floral artistry, and birthday setups." /><section className="portfolio-section"><div className="filter-row" role="group" aria-label="Filter photographs">{filters.map(x => <button key={x} onClick={() => setFilter(x)} className={filter === x ? 'selected' : ''} aria-pressed={filter === x}>{x}</button>)}</div><div className="portfolio-grid">{filtered.map((item, i) => <button key={item.id} className={`portfolio-item item-${i % 4}`} onClick={() => setSelected(item)} aria-label={`Open ${item.caption}`}><Photo src={item.image} alt={item.alt} /><span><b>{item.category}</b><i>↗</i></span></button>)}</div>{filtered.length === 0 && <p className="empty-state">No supplied photographs in this category yet — reach out on Instagram {business.socials.instagramHandle} for recent setups.</p>}<p className="portfolio-note">More celebration reels and setups are shared regularly on Instagram <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">{business.socials.instagramHandle}</a>.</p></section>{selected && <Lightbox item={selected} items={filtered} onClose={() => setSelected(null)} />}</>;
+  usePageScrollEffects(pageRef, [filter]);
+  return <div ref={pageRef}><PageIntro kicker="A VISUAL JOURNAL" title={<>Settings for<br /><em>celebrating.</em></>} lead="A selection of supplied event photographs showcasing our stage installations, floral artistry, and birthday setups." /><section className="portfolio-section"><div className="filter-row" role="group" aria-label="Filter photographs">{filters.map(x => <button key={x} onClick={() => setFilter(x)} className={filter === x ? 'selected' : ''} aria-pressed={filter === x}>{x}</button>)}</div><div className="portfolio-grid">{filtered.map((item, i) => <button key={item.id} className={`portfolio-item item-${i % 4}`} data-scrub-media="true" onClick={() => setSelected(item)} aria-label={`Open ${item.caption}`}><Photo src={item.image} alt={item.alt} /><span><b>{item.category}</b><i>↗</i></span></button>)}</div>{filtered.length === 0 && <p className="empty-state">No supplied photographs in this category yet — reach out on Instagram {business.socials.instagramHandle} for recent setups.</p>}<p className="portfolio-note">More celebration reels and setups are shared regularly on Instagram <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">{business.socials.instagramHandle}</a>.</p></section>{selected && <Lightbox item={selected} items={filtered} onClose={() => setSelected(null)} />}</div>;
 }
 
 function DifferenceBlock() {
@@ -687,18 +755,25 @@ function DifferenceBlock() {
   return <section className="difference-block"><div className="difference-heading"><span className="eyebrow">OUR DIFFERENCE</span><h2>Many moving parts.<br /><em>One thoughtful whole.</em></h2></div><div className="difference-points">{points.map(([n, title, body]) => <Reveal key={n} className="difference-point"><span>{n}</span><div><h3>{title}</h3><p>{body}</p></div><b>↗</b></Reveal>)}</div></section>;
 }
 
-function Difference() { usePage('Our Difference'); return <><PageIntro kicker="A'N Y EVENTS · OUR APPROACH" title={<>Considered in<br /><em>every detail.</em></>} lead="An event brings many elements together. We help coordinate the planning, setting and atmosphere around what you want the occasion to feel like." /><DifferenceBlock /><section className="difference-image"><Photo src="/assets/floral-celebration.jpg" alt="Floral celebration installation with layered pastel details" /><div><span className="eyebrow gold">THE DETAILS, IN HARMONY</span><h2>One occasion.<br /><em>All the pieces.</em></h2></div></section><section className="closing-cta"><span className="eyebrow gold">LET’S TALK ABOUT YOUR PLANS</span><h2>Your occasion<br /><em>starts here.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></>; }
+function Difference() {
+  usePage('Our Difference');
+  const pageRef = useRef(null);
+  usePageScrollEffects(pageRef);
+  return <div ref={pageRef}><PageIntro kicker="A'N Y EVENTS · OUR APPROACH" title={<>Considered in<br /><em>every detail.</em></>} lead="An event brings many elements together. We help coordinate the planning, setting and atmosphere around what you want the occasion to feel like." /><DifferenceBlock /><section className="difference-image" data-scrub-media="true"><Photo src="/assets/floral-celebration.jpg" alt="Floral celebration installation with layered pastel details" /><div><span className="eyebrow gold">THE DETAILS, IN HARMONY</span><h2>One occasion.<br /><em>All the pieces.</em></h2></div></section><section className="closing-cta"><span className="eyebrow gold">LET’S TALK ABOUT YOUR PLANS</span><h2>Your occasion<br /><em>starts here.</em></h2><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link></section></div>;
+}
 
 function Testimonials() {
   usePage('Testimonials');
-  return <>
+  const pageRef = useRef(null);
+  usePageScrollEffects(pageRef);
+  return <div ref={pageRef}>
     <PageIntro
       kicker="VERIFIED GOOGLE MAPS REVIEWS"
       title={<>Trusted by<br /><em>our hosts.</em></>}
       lead={`Rated ${business.googleRating.toFixed(1)} out of 5 stars across ${business.googleReviewCount} verified customer reviews on Google Maps for ${business.googleName}.`}
     />
     <section className="testimonials-section">
-      <div className="rating-summary">
+      <div className="rating-summary" data-scrub-lift="true">
         <div className="rating-score">
           <strong>{business.googleRating.toFixed(1)}</strong>
           <div>
@@ -737,7 +812,7 @@ function Testimonials() {
       <h2>Ready to create<br /><em>your moment?</em></h2>
       <Link className="button button-gold" to="/book">Book your event <b>↗</b></Link>
     </section>
-  </>;
+  </div>;
 }
 
 function Booking() {
@@ -1105,7 +1180,7 @@ function Contact() {
           Get directions on Google Maps <span>↗</span>
         </a>
       </div>
-      <div className="map-frame">
+      <div className="map-frame" data-lenis-prevent>
         <iframe
           title="A'nY Event planner location on Google Maps"
           src={business.mapsEmbedUrl}
@@ -1128,7 +1203,21 @@ function NotFound() { usePage('Page not found'); return <section className="not-
 
 export default function App() {
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return <ReactLenis root autoRaf={false} options={{ lerp: reducedMotion ? 1 : 0.08, smoothWheel: !reducedMotion, wheelMultiplier: 0.9 }}>
+  return <ReactLenis
+    root
+    autoRaf={false}
+    options={{
+      lerp: reducedMotion ? 1 : 0.068,
+      smoothWheel: !reducedMotion,
+      wheelMultiplier: 0.95,
+      syncTouch: !reducedMotion,
+      syncTouchLerp: 0.075,
+      touchInertiaExponent: 1.5,
+      touchMultiplier: 1,
+      anchors: true,
+      prevent: node => Boolean(node.closest('iframe, [data-lenis-prevent]')),
+    }}
+  >
     <LenisGsapBridge />
     <Header />
     <main className="page-main">
