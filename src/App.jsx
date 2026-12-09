@@ -777,26 +777,23 @@ function ReelsShowcase() {
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
-      const cards = gsap.utils.toArray('.reel-card', sectionEl);
-      cards.forEach((card, i) => {
-        const startY = i === 1 ? 68 : 34;
-        const endY = i === 1 ? -18 : 0;
+      if (gridEl) {
         gsap.fromTo(
-          card,
-          { y: startY, opacity: 0.45 },
+          gridEl,
+          { y: 28, opacity: 0.4 },
           {
-            y: endY,
+            y: 0,
             opacity: 1,
-            ease: 'none',
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: sectionEl,
-              start: 'top 92%',
-              end: 'bottom 25%',
-              scrub: 0.45,
+              start: 'top 90%',
+              end: 'top 48%',
+              scrub: 0.35,
             },
           },
         );
-      });
+      }
     });
 
     return () => {
@@ -809,21 +806,35 @@ function ReelsShowcase() {
     };
   }, []);
 
+  const handleScrollReels = dir => {
+    const gridEl = gridRef.current;
+    if (!gridEl) return;
+    const card = gridEl.querySelector('.reel-card');
+    const step = card ? card.getBoundingClientRect().width + 28 : 360;
+    gridEl.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
   return <section className="reels-section" ref={sectionRef}>
     <div className="reels-head">
       <div>
-        <span className="eyebrow gold">CELEBRATIONS IN MOTION · 03</span>
+        <span className="eyebrow gold">CELEBRATIONS IN MOTION · {String(reels.length).padStart(2, '0')}</span>
         <h2>Moments caught <em>live</em><br />on our stages.</h2>
       </div>
       <div className="reels-head-note">
         <p>Walk-through reels filmed directly at A'nY EVENTS setups across Hyderabad.</p>
-        <Link className="under-link" to="/book">Plan a setup like this <span>↗</span></Link>
+        <div className="reels-head-actions">
+          <Link className="under-link" to="/book">Plan a setup like this <span>↗</span></Link>
+          <div className="reels-nav" aria-label="Scroll celebration reels">
+            <button type="button" onClick={() => handleScrollReels(-1)} aria-label="Scroll reels left">←</button>
+            <button type="button" onClick={() => handleScrollReels(1)} aria-label="Scroll reels right">→</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <div className="reels-grid" ref={gridRef}>
       {reels.map((item, i) => (
-        <article key={item.id} className={`reel-card ${i === 1 ? 'is-featured' : ''}`}>
+        <article key={item.id} className={`reel-card ${i === Math.floor(reels.length / 2) ? 'is-featured' : ''}`}>
           <Link to={`/book?event=${encodeURIComponent(item.serviceTitle)}`} className="reel-frame" aria-label={`${item.title} — enquire about ${item.serviceTitle}`}>
             <video
               ref={el => { videoRefs.current[i] = el; }}

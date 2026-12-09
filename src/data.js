@@ -79,8 +79,16 @@ export const reels = [
     src: '/assets/WhatsApp%20Video%202026-12-09%20at%205.33.28%20PM.mp4',
   },
   {
+    id: 'reel-tunnel',
+    tag: '02 · GRAND ENTRANCE',
+    title: 'Fairy-Light Tunnel Walkway',
+    subtitle: 'Luminous golden-white canopy corridor welcoming every guest',
+    serviceTitle: 'Lighting, Sound & Entertainment',
+    src: '/assets/WhatsApp%20Video%202026-12-09%20at%208.20.16%20PM.mp4',
+  },
+  {
     id: 'reel-arches',
-    tag: '02 · SIGNATURE STAGE',
+    tag: '03 · SIGNATURE STAGE',
     title: 'White Floral Arches & Glow',
     subtitle: 'Sculpted petal arches with ambient backlit stage seating',
     serviceTitle: 'Stage & Theme Decorations',
@@ -88,11 +96,19 @@ export const reels = [
   },
   {
     id: 'reel-reception',
-    tag: '03 · GRAND RECEPTION',
+    tag: '04 · GRAND RECEPTION',
     title: 'Ivory, Crimson & Gold Production',
     subtitle: 'Layered ceiling florals and heirloom reception stage styling',
     serviceTitle: 'Engagements & Weddings',
     src: '/assets/WhatsApp%20Video%202026-12-09%20at%205.33.29%20PM.mp4',
+  },
+  {
+    id: 'reel-birthday',
+    tag: '05 · BIRTHDAY CELEBRATION',
+    title: 'Butterfly Ring & Balloon Stage',
+    subtitle: 'Lavender pearl balloon arch framed with warm glowing trees',
+    serviceTitle: 'Birthday Party Celebrations',
+    src: '/assets/WhatsApp%20Video%202026-12-09%20at%208.21.37%20PM.mp4',
   },
 ];
 

@@ -996,7 +996,7 @@ div.preview-pictures img {
 .reels-section {
     background: #ffffff;
     color: var(--ink);
-    padding: 118px 8% 126px;
+    padding: 118px 0 88px;
     position: relative;
     overflow-x: clip;
     border-top: 1px solid #e7dfd0;
@@ -1004,8 +1004,9 @@ div.preview-pictures img {
 }
 
 .reels-head {
-    max-width: 1220px;
-    margin: 0 auto 54px;
+    max-width: 1400px;
+    padding: 0 8%;
+    margin: 0 auto 40px;
     display: grid;
     grid-template-columns: 1.25fr .85fr;
     gap: 6%;
@@ -1040,19 +1041,61 @@ div.preview-pictures img {
     color: var(--ink)
 }
 
-.reels-grid {
-    max-width: 1220px;
-    margin: 0 auto;
+.reels-head-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap
+}
+
+.reels-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.reels-nav button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #d4cbb9;
+    background: #fff;
+    color: var(--ink);
+    font-size: 16px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(18px, 2.6vw, 34px);
-    align-items: start
+    place-items: center;
+    cursor: pointer;
+    transition: border-color .25s, background .25s, color .25s, transform .25s
+}
+
+.reels-nav button:hover {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--ink);
+    transform: translateY(-2px)
+}
+
+.reels-grid {
+    display: flex;
+    gap: clamp(20px, 2.4vw, 34px);
+    padding: 18px 8% 54px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    will-change: transform, opacity
+}
+
+.reels-grid::-webkit-scrollbar {
+    display: none
 }
 
 .reel-card {
+    flex: 0 0 clamp(285px, 25.5vw, 370px);
+    scroll-snap-align: start;
     display: flex;
-    flex-direction: column;
-    will-change: transform, opacity
+    flex-direction: column
 }
 
 .reel-frame {
@@ -1099,11 +1142,11 @@ div.preview-pictures img {
 }
 
 .reel-meta {
-    padding: 24px 4px 0
+    padding: 22px 4px 0
 }
 
 .reel-meta h3 {
-    font: 400 clamp(22px, 2.2vw, 29px)/1.18 var(--serif);
+    font: 400 clamp(22px, 2vw, 27px)/1.18 var(--serif);
     letter-spacing: -.02em;
     margin: 10px 0 8px;
     color: var(--ink)
@@ -2580,6 +2623,28 @@ div.preview-pictures img {
         padding-left: 8%;
         padding-right: 8%
     }
+
+    .reels-section {
+        padding: 96px 0 84px
+    }
+
+    .reels-head {
+        padding: 0 6%;
+        margin-bottom: 30px
+    }
+
+    .reels-grid {
+        gap: 20px;
+        padding: 16px 6% 48px
+    }
+
+    .reel-card {
+        flex: 0 0 clamp(260px, 38vw, 330px)
+    }
+
+    .reel-meta h3 {
+        font-size: 22px
+    }
 }
 
 @media(max-width:760px) {
@@ -2902,6 +2967,10 @@ div.preview-pictures img {
     .reels-head-note p {
         margin-bottom: 12px;
         color: #625e57
+    }
+
+    .reels-nav {
+        display: none
     }
 
     .reels-grid {
