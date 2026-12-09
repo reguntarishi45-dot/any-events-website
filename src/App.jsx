@@ -623,68 +623,112 @@ function Services() {
   const location = useLocation();
   const lenis = useLenis();
   const stackRef = useRef(null);
+  const counterRef = useRef(null);
+  const barRef = useRef(null);
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('event');
     if (!requested) return;
-    const match = services.find(s => s.title === requested);
-    if (match) {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(match.id);
-        if (el) {
-          if (lenis) lenis.scrollTo(el, { offset: -96 });
-          else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    }
+    const idx = services.findIndex(s => s.title === requested);
+    const sectionEl = stackRef.current;
+    if (idx < 0 || !sectionEl) return;
+
+    const timer = setTimeout(() => {
+      const sectionTop = sectionEl.getBoundingClientRect().top + window.scrollY;
+      const scrollSpan = Math.max(0, sectionEl.offsetHeight - window.innerHeight);
+      const progress = services.length > 1 ? idx / (services.length - 1) : 0;
+      const targetY = sectionTop + progress * scrollSpan;
+      if (lenis) lenis.scrollTo(targetY);
+      else window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }, 60);
+
+    return () => clearTimeout(timer);
   }, [location.search, lenis]);
 
   useEffect(() => {
-    const container = stackRef.current;
-    if (!container) return;
+    const sectionEl = stackRef.current;
+    const counterEl = counterRef.current;
+    const barEl = barRef.current;
+    if (!sectionEl) return;
 
-    const slots = gsap.utils.toArray('.service-slot', container);
-    const cards = slots.map(slot => slot.querySelector('.service-card')).filter(Boolean);
+    const cards = gsap.utils.toArray('.service-card', sectionEl);
+    if (cards.length < 2) return;
+
+    const total = cards.length;
+    let lastActive = -1;
+    const setActiveCard = idx => {
+      if (idx === lastActive) return;
+      lastActive = idx;
+      if (counterEl) {
+        counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+      }
+      cards.forEach((card, ci) => {
+        card.style.pointerEvents = ci === idx ? 'auto' : 'none';
+        card.setAttribute('aria-hidden', ci === idx ? 'false' : 'true');
+      });
+    };
 
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       cards.forEach((card, i) => {
+        gsap.set(card, {
+          yPercent: i === 0 ? 0 : 116,
+          y: 0,
+          scale: i === 0 ? 1 : 1.02,
+          opacity: 1,
+          filter: 'brightness(1)',
+        });
         const img = card.querySelector('.service-card-media img');
+        if (img) gsap.set(img, { scale: i === 0 ? 1 : 1.09 });
+      });
+      setActiveCard(0);
+
+      const depthStyles = [
+        { y: 0, scale: 1, opacity: 1, filter: 'brightness(1)' },
+        { y: -10, scale: 0.965, opacity: 1, filter: 'brightness(0.88)' },
+        { y: -19, scale: 0.93, opacity: 0.96, filter: 'brightness(0.76)' },
+        { y: -27, scale: 0.90, opacity: 0.85, filter: 'brightness(0.66)' },
+        { y: -33, scale: 0.87, opacity: 0, filter: 'brightness(0.56)' },
+      ];
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.25,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            if (barEl) barEl.style.transform = `scaleX(${Math.max(0.06, self.progress)})`;
+            const active = Math.min(total - 1, Math.max(0, Math.round(self.progress * (total - 1))));
+            setActiveCard(active);
+          },
+        },
+      });
+
+      for (let i = 1; i < cards.length; i += 1) {
+        const step = i - 1;
+        tl.to(cards[i], {
+          yPercent: 0,
+          scale: 1,
+          duration: 1,
+          ease: 'none',
+        }, step);
+
+        const img = cards[i].querySelector('.service-card-media img');
         if (img) {
-          gsap.fromTo(img, { scale: 1.09 }, {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: slots[i],
-              start: 'top 92%',
-              end: 'top 18%',
-              scrub: 0.45,
-            },
-          });
+          tl.to(img, { scale: 1, duration: 1, ease: 'none' }, step);
         }
 
-        const nextSlot = slots[i + 1];
-        if (nextSlot) {
-          gsap.fromTo(
-            card,
-            { scale: 1, y: 0, opacity: 1, filter: 'brightness(1)' },
-            {
-              scale: 0.94,
-              y: -14,
-              opacity: 0.88,
-              filter: 'brightness(0.84)',
-              ease: 'none',
-              scrollTrigger: {
-                trigger: nextSlot,
-                start: 'top 92%',
-                end: 'top 16%',
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
+        for (let k = Math.max(0, i - 4); k < i; k += 1) {
+          const depth = Math.min(4, i - k);
+          tl.to(cards[k], {
+            ...depthStyles[depth],
+            duration: 1,
+            ease: 'none',
+          }, step);
         }
-      });
+      }
     });
 
     return () => mm.revert();
@@ -692,41 +736,44 @@ function Services() {
 
   return <>
     <PageIntro kicker="THOUGHTFUL FROM START TO FINISH" title={<>A place for<br /><em>every occasion.</em></>} lead="Explore the celebrations and event details A'nY EVENTS brings together under one roof in Hyderabad." />
-    <section className="services-stack-section" ref={stackRef}>
-      <div className="services-stack-hint">
-        <span className="eyebrow">SCROLL THROUGH OUR 11 CAPABILITIES</span>
-        <span>01 — {String(services.length).padStart(2, '0')}</span>
-      </div>
-      <div className="services-stack">
-        {services.map((s, i) => (
-          <div
-            id={s.id}
-            key={s.id}
-            className="service-slot"
-            style={{
-              '--card-index': i,
-              '--stack-step': Math.min(i, 4),
-              zIndex: i + 1,
-            }}
-          >
-            <article className={`service-card ${i % 2 ? 'is-dark' : 'is-ivory'}`}>
-              <Link to={`/book?event=${encodeURIComponent(s.title)}`} className="service-card-media">
-                <Photo src={s.image} alt={`${s.title}: supplied event photograph`} eager={i < 3} />
-                <span className="image-arrow">↗</span>
-              </Link>
-              <div className="service-card-body">
-                <span className="eyebrow">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')} · {s.category.toUpperCase()}</span>
-                <h2>{s.title}</h2>
-                <p>{s.description}</p>
-                <div className="service-card-actions">
-                  <Link className={`under-link ${i % 2 ? 'light' : ''}`} to={`/book?event=${encodeURIComponent(s.title)}`}>
-                    Enquire about this service <span>↗</span>
-                  </Link>
+    <section
+      className="services-stack-section"
+      ref={stackRef}
+      style={{ '--services-steps': Math.max(1, services.length - 1) }}
+    >
+      <div className="services-sticky">
+        <div className="services-stack-hint">
+          <span className="eyebrow">SCROLL THROUGH OUR {services.length} CAPABILITIES</span>
+          <span ref={counterRef}>01 / {String(services.length).padStart(2, '0')}</span>
+        </div>
+        <div className="services-deck-viewport">
+          <div className="services-stack">
+            {services.map((s, i) => (
+              <article
+                id={s.id}
+                key={s.id}
+                className={`service-card ${i % 2 ? 'is-dark' : 'is-ivory'}`}
+                style={{ zIndex: i + 1 }}
+              >
+                <Link to={`/book?event=${encodeURIComponent(s.title)}`} className="service-card-media">
+                  <Photo src={s.image} alt={`${s.title}: supplied event photograph`} eager={i < 4} />
+                  <span className="image-arrow">↗</span>
+                </Link>
+                <div className="service-card-body">
+                  <span className="eyebrow">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')} · {s.category.toUpperCase()}</span>
+                  <h2>{s.title}</h2>
+                  <p>{s.description}</p>
+                  <div className="service-card-actions">
+                    <Link className={`under-link ${i % 2 ? 'light' : ''}`} to={`/book?event=${encodeURIComponent(s.title)}`}>
+                      Enquire about this service <span>↗</span>
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            ))}
           </div>
-        ))}
+        </div>
+        <div className="services-progress" aria-hidden="true"><span ref={barRef} /></div>
       </div>
     </section>
     <section className="closing-cta stack-cover"><span className="eyebrow gold">NOT SURE WHERE TO BEGIN?</span><h2>Start with the<br /><em>occasion.</em></h2><Link className="button button-gold" to="/book">Tell us about it <b>↗</b></Link></section>

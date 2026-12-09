@@ -365,7 +365,8 @@ img {
 .button-outline {
     border: 1px solid #e8d5a378;
     color: white;
-    background: transparent
+    background: transparent;
+    border-radius: 5px
 }
 
 .button-outline:hover {
@@ -1203,50 +1204,81 @@ img {
 
 .services-stack-section {
     background: var(--ivory);
-    padding: 12px 8% 110px;
-    position: relative
+    position: relative;
+    overflow-x: clip;
+    height: calc(100vh + var(--services-steps, 10) * 44vh);
+    height: calc(100lvh + var(--services-steps, 10) * 44lvh)
+}
+
+.services-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    padding: clamp(58px, 8svh, 92px) 8% 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden
 }
 
 .services-stack-hint {
+    width: 100%;
     max-width: 1180px;
-    margin: 0 auto 28px;
+    margin: 0 auto 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #d7d0c4;
     font-size: 9px;
     letter-spacing: .18em;
     color: #77736d
 }
 
-.services-stack {
+.services-deck-viewport {
+    width: 100%;
     max-width: 1180px;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column
+    padding: 38px 6px 18px;
+    overflow: hidden
 }
 
-.service-slot {
+.services-stack {
     position: relative;
-    padding-bottom: clamp(46px, 8vh, 84px)
-}
-
-.service-slot:last-child {
-    padding-bottom: 0
+    width: 100%;
+    height: clamp(360px, 55svh, 480px)
 }
 
 .service-card {
-    position: sticky;
-    top: calc(88px + var(--stack-step, 0) * 10px);
+    position: absolute;
+    inset: 0;
     display: grid;
     grid-template-columns: 1.05fr .95fr;
-    min-height: clamp(360px, 50svh, 450px);
     border: 1px solid rgba(23, 22, 20, 0.14);
-    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.14), 0 24px 55px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.12), 0 18px 42px rgba(0, 0, 0, 0.16);
     overflow: hidden;
     transform-origin: top center;
     will-change: transform, opacity, filter
+}
+
+.services-progress {
+    width: 100%;
+    max-width: 1180px;
+    margin: 14px auto 0;
+    height: 1px;
+    background: #d5cdbe;
+    overflow: hidden
+}
+
+.services-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #9b8049;
+    transform-origin: left;
+    transform: scaleX(.06);
+    will-change: transform
 }
 
 .service-card.is-ivory {
@@ -1264,18 +1296,14 @@ img {
     position: relative;
     overflow: hidden;
     display: block;
-    min-height: 360px;
+    height: 100%;
     background: #10100e
 }
 
 .service-card-media img {
     width: 100%;
     height: 100%;
-    transition: transform .65s
-}
-
-.service-card-media:hover img {
-    transform: scale(1.04)
+    will-change: transform
 }
 
 .image-arrow {
@@ -1288,7 +1316,12 @@ img {
     height: 40px;
     display: grid;
     place-items: center;
-    font-size: 16px
+    font-size: 16px;
+    transition: transform .25s
+}
+
+.service-card-media:hover .image-arrow {
+    transform: translate(2px, -2px)
 }
 
 .service-card-body {
@@ -2620,40 +2653,55 @@ img {
     }
 
     .services-stack-section {
-        padding: 6px 5% 80px
+        padding: 0;
+        height: calc(100vh + var(--services-steps, 10) * 40vh);
+        height: calc(100lvh + var(--services-steps, 10) * 40lvh)
+    }
+
+    .services-sticky {
+        padding: 68px 5% 24px
     }
 
     .services-stack-hint {
-        margin-bottom: 18px
+        margin-bottom: 10px;
+        padding-bottom: 10px
     }
 
-    .service-slot {
-        padding-bottom: 24px
+    .services-deck-viewport {
+        padding: 32px 2px 14px
+    }
+
+    .services-stack {
+        height: clamp(360px, 55svh, 450px)
     }
 
     .service-card {
         grid-template-columns: 1fr;
-        min-height: 0;
-        top: calc(78px + min(var(--card-index, 0), 3) * 8px)
+        grid-template-rows: auto 1fr
     }
 
     .service-card-media {
-        height: 205px;
-        min-height: 205px
+        height: clamp(180px, 26svh, 225px);
+        min-height: 0
     }
 
     .service-card-body {
-        padding: 20px 18px 24px
+        padding: 18px 18px 20px
     }
 
     .service-card-body h2 {
-        font-size: 31px;
-        margin: 12px 0
+        font-size: clamp(24px, 7vw, 31px);
+        margin: 10px 0 8px
     }
 
     .service-card-body p {
-        margin-bottom: 18px;
-        font-size: 13px
+        margin-bottom: 14px;
+        font-size: 13px;
+        line-height: 1.65
+    }
+
+    .services-progress {
+        margin-top: 10px
     }
 
     .portfolio-section {
@@ -2920,8 +2968,35 @@ img {
         display: none
     }
 
+    .services-stack-section {
+        height: auto !important;
+        padding: 12px 8% 90px
+    }
+
+    .services-sticky {
+        position: static;
+        height: auto;
+        padding: 0
+    }
+
+    .services-deck-viewport {
+        padding: 0;
+        overflow: visible
+    }
+
+    .services-stack {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 28px
+    }
+
     .service-card {
         position: static
+    }
+
+    .services-progress {
+        display: none
     }
 
     .footer {
