@@ -212,18 +212,48 @@ function Footer() {
 
       <div className="footer-col">
         <span className="eyebrow gold">FOLLOW A'N Y EVENTS</span>
-        <a className="footer-social-link" href={business.socials.instagram} target="_blank" rel="noopener noreferrer">
-          <span>Instagram</span>
-          <b>{business.socials.instagramHandle} ↗</b>
-        </a>
-        <a className="footer-social-link" href={business.socials.youtube} target="_blank" rel="noopener noreferrer">
-          <span>YouTube</span>
-          <b>{business.socials.youtubeHandle} ↗</b>
-        </a>
-        <a className="footer-social-link" href={buildWhatsAppUrl("Hello A'nY EVENTS, I would like to enquire about an upcoming celebration.")} target="_blank" rel="noopener noreferrer">
-          <span>WhatsApp Chat</span>
-          <b>Message Directly ↗</b>
-        </a>
+        <div className="footer-social-icons">
+          <a
+            className="footer-social-icon"
+            href={business.socials.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Instagram (${business.socials.instagramHandle})`}
+            title={`Instagram · ${business.socials.instagramHandle}`}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+              <circle cx="12" cy="12" r="4.3" />
+              <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a
+            className="footer-social-icon"
+            href={business.socials.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`YouTube (${business.socials.youtubeHandle})`}
+            title={`YouTube · ${business.socials.youtubeHandle}`}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2.2" y="4.8" width="19.6" height="14.4" rx="4.2" />
+              <polygon points="10.2,8.8 15.8,12 10.2,15.2" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a
+            className="footer-social-icon"
+            href={buildWhatsAppUrl("Hello A'nY EVENTS, I would like to enquire about an upcoming celebration.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp Chat"
+            title={`WhatsApp · ${business.phone}`}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.7 21.3l4.7-1.2A9.4 9.4 0 1 0 12 2.5Z" />
+              <path d="M9.1 8.8c-.2-.4-.4-.4-.7-.4h-.6c-.2 0-.6.1-.9.5-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.2 3.5 5.4 4.8 2.7 1.1 3.2.9 3.8.8.6-.1 1.9-.8 2.1-1.5.3-.8.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4-.4-.2-2-.9-2.3-1-.3-.1-.5-.2-.7.2-.2.4-.8 1-.9 1.2-.2.2-.3.2-.7 0-.4-.2-1.5-.6-2.9-1.8-1.1-.9-1.8-2.1-2-2.5-.2-.3 0-.5.2-.7.2-.2.4-.4.6-.6.2-.2.3-.4.4-.6.1-.2 0-.5-.1-.7l-1-2.2Z" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
 

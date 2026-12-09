@@ -982,8 +982,7 @@ img {
     margin-bottom: 4px
 }
 
-.footer-link,
-.footer-social-link {
+.footer-link {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -995,29 +994,51 @@ img {
     transition: color .2s, border-color .2s
 }
 
-.footer-link span,
-.footer-social-link span {
+.footer-link span {
     font-size: 9px;
     letter-spacing: .16em;
     text-transform: uppercase;
     color: #9e9789
 }
 
-.footer-link strong,
-.footer-social-link b {
+.footer-link strong {
     font-weight: 500;
     color: #fff
 }
 
-.footer-link:hover,
-.footer-social-link:hover {
+.footer-link:hover {
     color: var(--champagne);
     border-bottom-color: #d4a52c55
 }
 
-.footer-link:hover strong,
-.footer-social-link:hover b {
+.footer-link:hover strong {
     color: var(--champagne)
+}
+
+.footer-social-icons {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 6px
+}
+
+.footer-social-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #d4a52c66;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--champagne);
+    display: inline-grid;
+    place-items: center;
+    transition: background .25s, color .25s, border-color .25s, transform .25s
+}
+
+.footer-social-icon:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+    transform: translateY(-2px)
 }
 
 .footer-address {
@@ -2595,10 +2616,19 @@ img {
         gap: 5px
     }
 
-    .footer-link,
-    .footer-social-link {
+    .footer-link {
         font-size: 11px;
         padding: 3px 0
+    }
+
+    .footer-social-icons {
+        gap: 12px;
+        padding-top: 4px
+    }
+
+    .footer-social-icon {
+        width: 42px;
+        height: 42px
     }
 
     .footer-bottom {
