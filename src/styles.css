@@ -1085,13 +1085,15 @@ img {
 .about-image {
     height: min(62vw, 650px);
     min-height: 350px;
-    position: relative
+    position: relative;
+    overflow: hidden
 }
 
 .about-image img {
     width: 100%;
     height: 100%;
-    object-position: center 55%
+    object-position: center 55%;
+    will-change: transform
 }
 
 .image-caption {
@@ -1484,13 +1486,15 @@ img {
 .difference-image {
     height: 620px;
     position: relative;
-    color: white
+    color: white;
+    overflow: hidden
 }
 
 .difference-image>img {
     width: 100%;
     height: 100%;
-    filter: brightness(.56)
+    filter: brightness(.56);
+    will-change: transform
 }
 
 .difference-image>div {
@@ -2624,7 +2628,7 @@ img {
     }
 
     .service-slot {
-        padding-bottom: 36px
+        padding-bottom: 24px
     }
 
     .service-card {
