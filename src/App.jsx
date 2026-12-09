@@ -634,8 +634,10 @@ function Services() {
     if (idx < 0 || !sectionEl) return;
 
     const timer = setTimeout(() => {
+      const stickyEl = sectionEl.querySelector('.services-sticky');
       const sectionTop = sectionEl.getBoundingClientRect().top + window.scrollY;
-      const scrollSpan = Math.max(0, sectionEl.offsetHeight - window.innerHeight);
+      const stickyH = stickyEl ? stickyEl.offsetHeight : window.innerHeight;
+      const scrollSpan = Math.max(0, sectionEl.offsetHeight - stickyH);
       const progress = services.length > 1 ? idx / (services.length - 1) : 0;
       const targetY = sectionTop + progress * scrollSpan;
       if (lenis) lenis.scrollTo(targetY);
@@ -651,8 +653,9 @@ function Services() {
     const barEl = barRef.current;
     if (!sectionEl) return;
 
+    const stickyEl = sectionEl.querySelector('.services-sticky');
     const cards = gsap.utils.toArray('.service-card', sectionEl);
-    if (cards.length < 2) return;
+    if (!stickyEl || cards.length < 2) return;
 
     const total = cards.length;
     let lastActive = -1;
@@ -668,6 +671,7 @@ function Services() {
       });
     };
 
+    const isTouchOrCompact = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)').matches;
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       cards.forEach((card, i) => {
@@ -676,7 +680,6 @@ function Services() {
           y: 0,
           scale: i === 0 ? 1 : 1.02,
           opacity: 1,
-          filter: 'brightness(1)',
         });
         const img = card.querySelector('.service-card-media img');
         if (img) gsap.set(img, { scale: i === 0 ? 1 : 1.09 });
@@ -684,19 +687,19 @@ function Services() {
       setActiveCard(0);
 
       const depthStyles = [
-        { y: 0, scale: 1, opacity: 1, filter: 'brightness(1)' },
-        { y: -10, scale: 0.965, opacity: 1, filter: 'brightness(0.88)' },
-        { y: -19, scale: 0.93, opacity: 0.96, filter: 'brightness(0.76)' },
-        { y: -27, scale: 0.90, opacity: 0.85, filter: 'brightness(0.66)' },
-        { y: -33, scale: 0.87, opacity: 0, filter: 'brightness(0.56)' },
+        { y: 0, scale: 1, opacity: 1 },
+        { y: -10, scale: 0.965, opacity: 0.95 },
+        { y: -19, scale: 0.93, opacity: 0.85 },
+        { y: -27, scale: 0.90, opacity: 0.68 },
+        { y: -33, scale: 0.87, opacity: 0 },
       ];
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionEl,
           start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.25,
+          end: () => `+=${Math.max(1, sectionEl.offsetHeight - stickyEl.offsetHeight)}`,
+          scrub: isTouchOrCompact ? true : 0.25,
           invalidateOnRefresh: true,
           onUpdate: self => {
             if (barEl) barEl.style.transform = `scaleX(${Math.max(0.06, self.progress)})`;

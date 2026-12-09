@@ -1199,27 +1199,33 @@ img {
 
 .closing-cta.stack-cover {
     position: relative;
-    z-index: 20
+    z-index: 20;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    contain: layout paint
 }
 
 .services-stack-section {
     background: var(--ivory);
     position: relative;
+    z-index: 2;
     overflow-x: clip;
     height: calc(100vh + var(--services-steps, 10) * 44vh);
-    height: calc(100lvh + var(--services-steps, 10) * 44lvh)
+    height: calc(100svh + var(--services-steps, 10) * 44svh)
 }
 
 .services-sticky {
     position: sticky;
     top: 0;
-    height: 60vh;
-    height: 100lvh;
+    height: 100vh;
+    height: 100svh;
     padding: clamp(58px, 8svh, 92px) 8% 30px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    overflow: hidden
+    overflow: hidden;
+    transform: translateZ(0);
+    backface-visibility: hidden
 }
 
 .services-stack-hint {
@@ -1259,7 +1265,8 @@ img {
     box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.12), 0 18px 42px rgba(0, 0, 0, 0.16);
     overflow: hidden;
     transform-origin: top center;
-    will-change: transform, opacity, filter
+    backface-visibility: hidden;
+    will-change: transform, opacity
 }
 
 .services-progress {
@@ -2652,14 +2659,20 @@ img {
         font-size: 52px
     }
 
+    .closing-cta.stack-cover h2 {
+        font-size: clamp(38px, 11vw, 52px)
+    }
+
     .services-stack-section {
         padding: 0;
-        height: calc(100vh + var(--services-steps, 10) * 40vh);
-        height: calc(100lvh + var(--services-steps, 10) * 40lvh)
+        height: calc(100vh + var(--services-steps, 10) * 34vh);
+        height: calc(100svh + var(--services-steps, 10) * 34svh)
     }
 
     .services-sticky {
-        padding: 68px 5% 24px
+        height: 100vh;
+        height: 100svh;
+        padding: 68px 5% 20px
     }
 
     .services-stack-hint {
