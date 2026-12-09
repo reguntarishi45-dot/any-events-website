@@ -1018,27 +1018,32 @@ img {
 .footer-social-icons {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding-top: 6px
+    gap: 20px;
+    padding-top: 8px
 }
 
 .footer-social-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    border: 1px solid #d4a52c66;
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--champagne);
-    display: inline-grid;
-    place-items: center;
-    transition: background .25s, color .25s, border-color .25s, transform .25s
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: transform .25s, filter .25s
 }
 
 .footer-social-icon:hover {
-    background: var(--gold);
-    border-color: var(--gold);
-    color: var(--ink);
-    transform: translateY(-2px)
+    transform: translateY(-3px) scale(1.08)
+}
+
+.footer-social-icon.is-instagram:hover {
+    filter: drop-shadow(0 6px 14px rgba(214, 36, 159, 0.45))
+}
+
+.footer-social-icon.is-youtube:hover {
+    filter: drop-shadow(0 6px 14px rgba(255, 0, 0, 0.45))
+}
+
+.footer-social-icon.is-whatsapp:hover {
+    filter: drop-shadow(0 6px 14px rgba(37, 211, 102, 0.42))
 }
 
 .footer-address {
@@ -2622,13 +2627,8 @@ img {
     }
 
     .footer-social-icons {
-        gap: 12px;
-        padding-top: 4px
-    }
-
-    .footer-social-icon {
-        width: 42px;
-        height: 42px
+        gap: 18px;
+        padding-top: 6px
     }
 
     .footer-bottom {

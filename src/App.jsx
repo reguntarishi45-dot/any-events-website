@@ -214,43 +214,53 @@ function Footer() {
         <span className="eyebrow gold">FOLLOW A'N Y EVENTS</span>
         <div className="footer-social-icons">
           <a
-            className="footer-social-icon"
+            className="footer-social-icon is-instagram"
             href={business.socials.instagram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Instagram (${business.socials.instagramHandle})`}
             title={`Instagram · ${business.socials.instagramHandle}`}
           >
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-              <circle cx="12" cy="12" r="4.3" />
-              <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <defs>
+                <radialGradient id="ig-brand-grad" cx="30%" cy="107%" r="150%">
+                  <stop offset="0%" stopColor="#fdf497" />
+                  <stop offset="5%" stopColor="#fdf497" />
+                  <stop offset="45%" stopColor="#fd5949" />
+                  <stop offset="65%" stopColor="#d6249f" />
+                  <stop offset="92%" stopColor="#962fbf" />
+                </radialGradient>
+              </defs>
+              <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#ig-brand-grad)" />
+              <rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.2" fill="none" stroke="#ffffff" strokeWidth="1.7" />
+              <circle cx="12" cy="12" r="3.6" fill="none" stroke="#ffffff" strokeWidth="1.7" />
+              <circle cx="16.5" cy="7.5" r="1" fill="#ffffff" />
             </svg>
           </a>
           <a
-            className="footer-social-icon"
+            className="footer-social-icon is-youtube"
             href={business.socials.youtube}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`YouTube (${business.socials.youtubeHandle})`}
             title={`YouTube · ${business.socials.youtubeHandle}`}
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="2.2" y="4.8" width="19.6" height="14.4" rx="4.2" />
-              <polygon points="10.2,8.8 15.8,12 10.2,15.2" fill="currentColor" stroke="none" />
+            <svg viewBox="0 0 24 24" width="34" height="26" aria-hidden="true">
+              <rect x="1" y="3.2" width="22" height="17.6" rx="4.6" fill="#FF0000" />
+              <polygon points="9.8,7.9 16.4,12 9.8,16.1" fill="#ffffff" />
             </svg>
           </a>
           <a
-            className="footer-social-icon"
+            className="footer-social-icon is-whatsapp"
             href={buildWhatsAppUrl("Hello A'nY EVENTS, I would like to enquire about an upcoming celebration.")}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp Chat"
             title={`WhatsApp · ${business.phone}`}
           >
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.7 21.3l4.7-1.2A9.4 9.4 0 1 0 12 2.5Z" />
-              <path d="M9.1 8.8c-.2-.4-.4-.4-.7-.4h-.6c-.2 0-.6.1-.9.5-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.2 3.5 5.4 4.8 2.7 1.1 3.2.9 3.8.8.6-.1 1.9-.8 2.1-1.5.3-.8.3-1.4.2-1.5-.1-.1-.3-.2-.7-.4-.4-.2-2-.9-2.3-1-.3-.1-.5-.2-.7.2-.2.4-.8 1-.9 1.2-.2.2-.3.2-.7 0-.4-.2-1.5-.6-2.9-1.8-1.1-.9-1.8-2.1-2-2.5-.2-.3 0-.5.2-.7.2-.2.4-.4.6-.6.2-.2.3-.4.4-.6.1-.2 0-.5-.1-.7l-1-2.2Z" fill="currentColor" stroke="none" />
+            <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <path d="M12 1.8a10.2 10.2 0 0 0-8.8 15.4L1.9 22l4.9-1.3A10.2 10.2 0 1 0 12 1.8Z" fill="#25D366" />
+              <path d="M15.82 13.39c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1-.2.2-.6.7-.7.9-.1.1-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.3.2-.4.1-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.7.3-.2.2-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.9 2.2.9 2.6.7 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.1-.4-.2Z" fill="#ffffff" />
             </svg>
           </a>
         </div>
