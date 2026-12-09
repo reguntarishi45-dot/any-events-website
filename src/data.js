@@ -50,15 +50,15 @@ export const priorityOptions = [
 export const services = [
   ['Birthday Party Celebrations','A joyful setting shaped around the person and the moment.','birthday-display.jpg','Birthdays'],
   ['Engagements & Weddings','A considered celebration, from the first gathering to the wedding day.','wedding-stage.jpg','Weddings'],
-  ['Haldi & Mehendi Functions','Colour, florals and thoughtful details for pre-wedding traditions.','floral-celebration.jpg','Haldi & Mehendi'],
-  ['Baby Showers & Naming Ceremonies','A warm welcome for a little one, brought to life with care.','lotus-stage.jpg','Celebrations'],
+  ['Haldi & Mehendi Functions','Colour, florals and thoughtful details for pre-wedding traditions.','haldi-mehendi.jpg','Haldi & Mehendi'],
+  ['Baby Showers & Naming Ceremonies','A warm welcome for a little one, brought to life with care.','baby-shower.jpg','Celebrations'],
   ['Anniversaries & Private Parties','Personal celebrations made special through atmosphere and detail.','garden-stage.jpg','Celebrations'],
-  ['Corporate & Social Events','Event planning and presentation for professional and community occasions.','wedding-stage.jpg','Celebrations'],
+  ['Corporate & Social Events','Event planning and presentation for professional and community occasions.','corporate-events.jpg','Celebrations'],
   ['Stage & Theme Decorations','A distinctive focal point that carries your chosen theme through the room.','lotus-stage.jpg','Decorations'],
-  ['Lighting, Sound & Entertainment','Lighting, sound and entertainment brought together for the occasion.','garden-stage.jpg','Decorations'],
+  ['Lighting, Sound & Entertainment','Lighting, sound and entertainment brought together for the occasion.','lighting-entertainment.jpg','Decorations'],
   ['Floral & Premium Decor Setups','Layered flowers and considered decor for a memorable setting.','floral-celebration.jpg','Floral & Stage'],
-  ['Complete Event Planning','Support bringing the details together from concept to execution.','wedding-stage.jpg','Celebrations'],
-  ['Food Catering Services','Catering as part of a well-considered celebration experience.','garden-stage.jpg','Celebrations'],
+  ['Complete Event Planning','Support bringing the details together from concept to execution.','white-chandelier-stage.jpg','Celebrations'],
+  ['Food Catering Services','Catering as part of a well-considered celebration experience.','catering-services.jpg','Celebrations'],
 ].map(([title, description, image, category], index) => ({ id: `service-${index + 1}`, title, description, image: `/assets/${image}`, category }));
 
 export const gallery = [
