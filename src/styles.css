@@ -355,18 +355,89 @@ img {
 
 .button-gold {
     background: var(--gold);
-    color: var(--ink)
+    color: var(--ink);
+    background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%);
+    border-radius: 40px;
 }
 
 .button-gold:hover {
     background: var(--champagne)
 }
 
+.button.hero-cta {
+    position: relative;
+    overflow: hidden;
+    gap: 18px;
+    padding: 8px 8px 8px 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 245, 214, 0.58);
+    background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%);
+    color: #0d0b08;
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: .16em;
+    text-shadow: none;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        0 12px 30px -6px rgba(212, 165, 44, 0.42),
+        0 3px 10px rgba(0, 0, 0, 0.45);
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), box-shadow .32s cubic-bezier(.22, 1, .36, 1), filter .32s;
+}
+
+.button.hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+    transform: translateX(-120%);
+    transition: transform .65s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none
+}
+
+.button.hero-cta span {
+    position: relative;
+    z-index: 1
+}
+
+.button.hero-cta b {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--champagne);
+    font-size: 14px;
+    display: grid;
+    place-items: center;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), background .25s, color .25s
+}
+
+.button.hero-cta:hover {
+    background: linear-gradient(135deg, #f7e9c2 0%, #e7cc7e 48%, #d4a52c 100%);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 18px 38px -6px rgba(212, 165, 44, 0.56),
+        0 6px 14px rgba(0, 0, 0, 0.5)
+}
+
+.button.hero-cta:hover::before {
+    transform: translateX(120%)
+}
+
+.button.hero-cta:hover b {
+    transform: translate(1px, -1px) scale(1.06);
+    background: #1a1712;
+    color: #fff
+}
+
 .button-outline {
     border: 1px solid #e8d5a378;
     color: white;
     background: transparent;
-    border-radius: 5px
+    border-radius: 40px;
+    background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%);
+    color: #000
 }
 
 .button-outline:hover {
@@ -381,7 +452,10 @@ img {
     text-transform: uppercase;
     display: inline-flex;
     align-items: center;
-    gap: 18px
+    gap: 1px;
+    position: relative;
+    left: 20px;
+
 }
 
 .text-link {
@@ -560,12 +634,20 @@ img {
 
 .story-intro .under-link.light {
     color: #fff;
-    border-bottom-color: #d4a52ca8
+    border-bottom-color:
 }
 
 .under-link {
     border-bottom: 1px solid #b8a16b;
     padding-bottom: 9px
+}
+
+a.under-link.light {
+    color: #060605;
+}
+
+a.under-link.light span {
+    color: #080808
 }
 
 .feature-section {
@@ -843,6 +925,137 @@ img {
     transform-origin: left;
     transform: scaleX(.08);
     will-change: transform
+}
+
+div.preview-pictures img {
+    border-radius: 3px
+}
+
+.reels-section {
+    background: #ffffff;
+    color: var(--ink);
+    padding: 118px 8% 126px;
+    position: relative;
+    overflow-x: clip;
+    border-top: 1px solid #e7dfd0;
+    border-bottom: 1px solid #e7dfd0
+}
+
+.reels-head {
+    max-width: 1220px;
+    margin: 0 auto 54px;
+    display: grid;
+    grid-template-columns: 1.25fr .85fr;
+    gap: 6%;
+    align-items: end
+}
+
+.reels-section .eyebrow.gold {
+    color: #9b8049
+}
+
+.reels-head h2 {
+    font: 400 clamp(42px, 5vw, 68px)/1.05 var(--serif);
+    letter-spacing: -.04em;
+    margin: 18px 0 0;
+    color: var(--ink)
+}
+
+.reels-head h2 em {
+    color: #9b8049;
+    font-weight: 400
+}
+
+.reels-head-note p {
+    margin: 0 0 18px;
+    color: #625e57;
+    font-size: 13px;
+    line-height: 1.85;
+    max-width: 360px
+}
+
+.reels-head-note .under-link {
+    color: var(--ink)
+}
+
+.reels-grid {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 2.6vw, 34px);
+    align-items: start
+}
+
+.reel-card {
+    display: flex;
+    flex-direction: column;
+    will-change: transform, opacity
+}
+
+.reel-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 0;
+    box-shadow:
+        0 2px 4px rgba(18, 16, 13, 0.06),
+        0 12px 24px -4px rgba(18, 16, 13, 0.14),
+        0 28px 54px -10px rgba(18, 16, 13, 0.24),
+        0 46px 78px -18px rgba(155, 128, 73, 0.2);
+    transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1)
+}
+
+.reel-card.is-featured .reel-frame {
+    box-shadow:
+        0 3px 6px rgba(18, 16, 13, 0.07),
+        0 14px 28px -4px rgba(18, 16, 13, 0.16),
+        0 32px 62px -10px rgba(18, 16, 13, 0.28),
+        0 52px 88px -16px rgba(155, 128, 73, 0.24)
+}
+
+.reel-frame:hover {
+    transform: translateY(-6px);
+    box-shadow:
+        0 4px 8px rgba(18, 16, 13, 0.08),
+        0 18px 36px -4px rgba(18, 16, 13, 0.18),
+        0 40px 76px -10px rgba(18, 16, 13, 0.32),
+        0 60px 102px -16px rgba(155, 128, 73, 0.28)
+}
+
+.reel-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.018);
+    background: transparent
+}
+
+.reel-meta {
+    padding: 24px 4px 0
+}
+
+.reel-meta h3 {
+    font: 400 clamp(22px, 2.2vw, 29px)/1.18 var(--serif);
+    letter-spacing: -.02em;
+    margin: 10px 0 8px;
+    color: var(--ink)
+}
+
+.reel-meta p {
+    margin: 0 0 14px;
+    color: #6a665e;
+    font-size: 12px;
+    line-height: 1.75
+}
+
+.reel-meta .under-link {
+    color: var(--ink)
 }
 
 .service-strip {
@@ -2396,6 +2609,10 @@ img {
         font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
+    span.eyebrow.gold {
+        color: gold;
+    }
+
     .hero h1 {
         font-size: clamp(46px, min(13vw, 9.5svh), 86px)
     }
@@ -2553,6 +2770,56 @@ img {
 
     .gallery-progress {
         margin: 20px 6% 0
+    }
+
+    .reels-section {
+        background: #ffffff;
+        padding: 74px 0 64px;
+        color: var(--ink)
+    }
+
+    .reels-head {
+        padding: 0 6%;
+        margin-bottom: 18px;
+        grid-template-columns: 1fr;
+        gap: 14px
+    }
+
+    .reels-head h2 {
+        font-size: 42px;
+        margin-top: 12px
+    }
+
+    .reels-head-note p {
+        margin-bottom: 12px;
+        color: #625e57
+    }
+
+    .reels-grid {
+        display: flex;
+        gap: 16px;
+        padding: 16px 6% 42px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none
+    }
+
+    .reels-grid::-webkit-scrollbar {
+        display: none
+    }
+
+    .reel-card {
+        flex: 0 0 74vw;
+        scroll-snap-align: center
+    }
+
+    .reel-meta {
+        padding: 18px 2px 0
+    }
+
+    .reel-meta h3 {
+        font-size: 24px
     }
 
     .service-strip {
@@ -2938,6 +3205,16 @@ img {
     .button {
         gap: 15px;
         padding: 15px
+    }
+
+    .button.hero-cta {
+        gap: 14px;
+        padding: 7px 7px 7px 20px
+    }
+
+    .button.hero-cta b {
+        width: 30px;
+        height: 30px
     }
 
     .feature.large {

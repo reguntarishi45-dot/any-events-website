@@ -69,6 +69,33 @@ export const gallery = [
   { id:'birthday', image:'/assets/birthday-display.jpg', category:'Birthdays', alt:'Red and black birthday backdrop with balloon installation', caption:'Birthday display · supplied event photograph' },
 ];
 
+export const reels = [
+  {
+    id: 'reel-garden',
+    tag: '01 · GARDEN STAGE',
+    title: 'Twilight Drapery & Chandeliers',
+    subtitle: 'Fairy-light canopy and white floral aisle along the evening lawn',
+    serviceTitle: 'Floral & Premium Decor Setups',
+    src: '/assets/WhatsApp%20Video%202026-12-09%20at%205.33.28%20PM.mp4',
+  },
+  {
+    id: 'reel-arches',
+    tag: '02 · SIGNATURE STAGE',
+    title: 'White Floral Arches & Glow',
+    subtitle: 'Sculpted petal arches with ambient backlit stage seating',
+    serviceTitle: 'Stage & Theme Decorations',
+    src: '/assets/WhatsApp%20Video%202026-12-09%20at%205.33.25%20PM.mp4',
+  },
+  {
+    id: 'reel-reception',
+    tag: '03 · GRAND RECEPTION',
+    title: 'Ivory, Crimson & Gold Production',
+    subtitle: 'Layered ceiling florals and heirloom reception stage styling',
+    serviceTitle: 'Engagements & Weddings',
+    src: '/assets/WhatsApp%20Video%202026-12-09%20at%205.33.29%20PM.mp4',
+  },
+];
+
 export const navLinks = [
   ['Home','/'],['About Us','/about'],['Services','/services'],['Our Work','/portfolio'],
   ['Our Difference','/difference'],['Testimonials','/testimonials'],['Book Your Event','/book'],['Contact Us','/contact'],

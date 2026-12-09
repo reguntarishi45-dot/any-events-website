@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-ro
 import { ReactLenis, useLenis } from 'lenis/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { budgetOptions, business, gallery, navLinks, priorityOptions, services, testimonials } from './data.js';
+import { budgetOptions, business, gallery, navLinks, priorityOptions, reels, services, testimonials } from './data.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -561,7 +561,7 @@ function Home() {
         </div>
       </div>
       <section className="hero">
-        <div className="hero-copy"><span className="eyebrow gold">A'nY Events </span><h1>We make every<br /><em>celebration</em><br />special.</h1><p>From intimate gatherings to grand celebrations, we bring every detail together to create memorable experiences.</p><div className="hero-actions"><Link className="button button-gold" to="/book">Plan your event <b>↗</b></Link><Link className="text-link" to="/services">Explore our world <span>↓</span></Link></div></div>
+        <div className="hero-copy"><span className="eyebrow gold">A'nY Events </span><h1>We make every<br /><em>celebration</em><br />special.</h1><p>From intimate gatherings to grand celebrations, we bring every detail together to create memorable experiences.</p><div className="hero-actions"><Link className="button button-gold hero-cta" to="/book"><span>Plan your event</span><b aria-hidden="true">↗</b></Link><Link className="text-link" to="/services">Explore our world <span>↓</span></Link></div></div>
 
         <div className="hero-bottom"><span></span></div>
       </section>
@@ -573,6 +573,7 @@ function Home() {
     <section className="feature-section" ref={featureRef}><div className="feature-head"><span className="eyebrow">MADE FOR THE MOMENT</span><Link className="under-link" to="/services">All services <span>↗</span></Link></div><div className="feature-grid"><Link to="/services?event=Engagements%20%26%20Weddings" className="feature large"><Photo src="/assets/floral-celebration.jpg" alt="Pastel flowers and golden sculptural details at a celebration" /><div><span>01 — THE GATHERING</span><h3>Weddings<br />&amp; engagements</h3></div></Link><Link to="/services?event=Birthday%20Party%20Celebrations" className="feature small"><Photo src="/assets/birthday-display.jpg" alt="Dramatic red and black birthday decor" /><div><span>02 — THE BIG DAY</span><h3>Birthday<br />celebrations</h3></div></Link></div></section>
     <section className="statement-section" ref={statementRef}><div className="statement-photo"><Photo src="/assets/garden-stage.jpg" alt="Garden stage dressed with flowers and warm lights" /></div><div className="statement-copy"><span className="eyebrow gold">THE A'N Y APPROACH</span><h2>Details make<br />the <em>difference.</em></h2><p>Planning, decoration, flowers, lighting, sound, entertainment and catering—thoughtfully brought together for your celebration.</p><Link className="button button-outline" to="/difference">Discover our approach <b>↗</b></Link></div><span className="statement-index">A'N Y · 02</span></section>
     <GalleryPreview />
+    <ReelsShowcase />
     <section className="service-strip ivory"><div className="service-strip-head"><span className="eyebrow">THE POSSIBILITIES</span><h2>One celebration.<br /><em>Many thoughtful details.</em></h2><Link className="under-link" to="/services">Explore all services <span>↗</span></Link></div><div className="service-list">{services.slice(0, 5).map((s, i) => <Link key={s.id} to={`/book?event=${encodeURIComponent(s.title)}`}><span>0{i + 1}</span><b>{s.title}</b><span>↗</span></Link>)}</div></section>
     <section className="quote-section"><span className="eyebrow gold">A NOTE ON WHAT MATTERS</span><h2>“The celebration<br />should feel like <em>yours.”</em></h2><p>That’s where the planning begins.</p><Link className="button button-gold" to="/book">Tell us what you’re imagining <b>↗</b></Link></section>
   </>;
@@ -648,6 +649,161 @@ function GalleryPreview() {
       <div className="gallery-progress" aria-hidden="true"><span ref={barRef} /></div>
     </div>
     {selected && <Lightbox item={selected} onClose={() => setSelected(null)} items={gallery} />}
+  </section>;
+}
+
+function ReelsShowcase() {
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+  const videoRefs = useRef([]);
+
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const gridEl = gridRef.current;
+    if (!sectionEl) return;
+
+    const videos = videoRefs.current.filter(Boolean);
+    videos.forEach(video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.volume = 0;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', 'true');
+    });
+
+    const playMuted = video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.volume = 0;
+      if (video.paused) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { });
+      }
+    };
+
+    const mobileQuery = window.matchMedia('(max-width: 760px)');
+    let rafId = 0;
+
+    const syncPlayback = () => {
+      rafId = 0;
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const isMobile = mobileQuery.matches;
+
+      if (!isMobile) {
+        const sr = sectionEl.getBoundingClientRect();
+        const sectionVisible = sr.bottom > -220 && sr.top < vh + 220;
+        videos.forEach(video => {
+          if (sectionVisible) playMuted(video);
+          else video.pause();
+        });
+        return;
+      }
+
+      videos.forEach(video => {
+        const r = video.getBoundingClientRect();
+        if (!r.width || !r.height) {
+          video.pause();
+          return;
+        }
+        const visX = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)) / r.width;
+        const visY = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / r.height;
+        if (visX >= 0.55 && visY >= 0.35) {
+          playMuted(video);
+        } else {
+          video.pause();
+        }
+      });
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncPlayback);
+    };
+
+    const io = new IntersectionObserver(scheduleSync, {
+      rootMargin: '220px 0px',
+      threshold: [0, 0.25, 0.5, 0.75],
+    });
+
+    io.observe(sectionEl);
+    videos.forEach(video => io.observe(video));
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    gridEl?.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    syncPlayback();
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 761px) and (prefers-reduced-motion: no-preference)', () => {
+      const cards = gsap.utils.toArray('.reel-card', sectionEl);
+      cards.forEach((card, i) => {
+        const startY = i === 1 ? 68 : 34;
+        const endY = i === 1 ? -18 : 0;
+        gsap.fromTo(
+          card,
+          { y: startY, opacity: 0.45 },
+          {
+            y: endY,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: 'top 92%',
+              end: 'bottom 25%',
+              scrub: 0.45,
+            },
+          },
+        );
+      });
+    });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      io.disconnect();
+      window.removeEventListener('scroll', scheduleSync);
+      gridEl?.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      mm.revert();
+    };
+  }, []);
+
+  return <section className="reels-section" ref={sectionRef}>
+    <div className="reels-head">
+      <div>
+        <span className="eyebrow gold">CELEBRATIONS IN MOTION · 03</span>
+        <h2>Moments caught <em>live</em><br />on our stages.</h2>
+      </div>
+      <div className="reels-head-note">
+        <p>Walk-through reels filmed directly at A'nY EVENTS setups across Hyderabad.</p>
+        <Link className="under-link" to="/book">Plan a setup like this <span>↗</span></Link>
+      </div>
+    </div>
+
+    <div className="reels-grid" ref={gridRef}>
+      {reels.map((item, i) => (
+        <article key={item.id} className={`reel-card ${i === 1 ? 'is-featured' : ''}`}>
+          <Link to={`/book?event=${encodeURIComponent(item.serviceTitle)}`} className="reel-frame" aria-label={`${item.title} — enquire about ${item.serviceTitle}`}>
+            <video
+              ref={el => { videoRefs.current[i] = el; }}
+              src={item.src}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label={item.title}
+            />
+          </Link>
+          <div className="reel-meta">
+            <span className="eyebrow gold">{item.tag}</span>
+            <h3>{item.title}</h3>
+            <p>{item.subtitle}</p>
+            <Link className="under-link" to={`/book?event=${encodeURIComponent(item.serviceTitle)}`}>
+              Enquire for this style <span>↗</span>
+            </Link>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>;
 }
 
@@ -1023,7 +1179,7 @@ function Booking() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     openWhatsAppRedirect(url);
