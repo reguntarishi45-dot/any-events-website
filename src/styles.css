@@ -1210,8 +1210,8 @@ img {
     position: relative;
     z-index: 2;
     overflow-x: clip;
-    height: calc(100vh + var(--services-steps, 10) * 44vh);
-    height: calc(100svh + var(--services-steps, 10) * 44svh)
+    height: calc(100vh + var(--services-steps, 10) * 46vh);
+    height: calc(100svh + var(--services-steps, 10) * 46svh)
 }
 
 .services-sticky {
@@ -1219,7 +1219,7 @@ img {
     top: 0;
     height: 100vh;
     height: 100svh;
-    padding: clamp(58px, 8svh, 92px) 8% 30px;
+    padding: clamp(48px, 6svh, 76px) 5% 24px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -1229,14 +1229,15 @@ img {
 }
 
 .services-stack-hint {
+    position: relative;
+    z-index: 2;
     width: 100%;
-    max-width: 1180px;
-    margin: 0 auto 12px;
+    max-width: 1240px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #d7d0c4;
+    padding-bottom: 11px;
     font-size: 9px;
     letter-spacing: .18em;
     color: #77736d
@@ -1244,16 +1245,16 @@ img {
 
 .services-deck-viewport {
     width: 100%;
-    max-width: 1180px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 38px 6px 18px;
-    overflow: hidden
+    padding: 32px 0 0;
+    overflow: visible
 }
 
 .services-stack {
     position: relative;
     width: 100%;
-    height: clamp(360px, 55svh, 480px)
+    height: clamp(440px, 68svh, 600px)
 }
 
 .service-card {
@@ -1270,9 +1271,11 @@ img {
 }
 
 .services-progress {
+    position: relative;
+    z-index: 2;
     width: 100%;
-    max-width: 1180px;
-    margin: 14px auto 0;
+    max-width: 1240px;
+    margin: 0 auto 6px;
     height: 1px;
     background: #d5cdbe;
     overflow: hidden
@@ -2665,27 +2668,26 @@ img {
 
     .services-stack-section {
         padding: 0;
-        height: calc(100vh + var(--services-steps, 10) * 34vh);
-        height: calc(100svh + var(--services-steps, 10) * 34svh)
+        height: calc(100vh + var(--services-steps, 10) * 38vh);
+        height: calc(100svh + var(--services-steps, 10) * 38svh)
     }
 
     .services-sticky {
         height: 100vh;
         height: 100svh;
-        padding: 68px 5% 20px
+        padding: 66px 4% 18px
     }
 
     .services-stack-hint {
-        margin-bottom: 10px;
-        padding-bottom: 10px
+        padding-bottom: 9px
     }
 
     .services-deck-viewport {
-        padding: 32px 2px 14px
+        padding: 26px 0 0
     }
 
     .services-stack {
-        height: clamp(360px, 55svh, 450px)
+        height: clamp(430px, 66svh, 580px)
     }
 
     .service-card {
@@ -2694,12 +2696,14 @@ img {
     }
 
     .service-card-media {
-        height: clamp(180px, 26svh, 225px);
+        height: clamp(210px, 32svh, 290px);
         min-height: 0
     }
 
     .service-card-body {
-        padding: 18px 18px 20px
+        padding: 20px 20px 22px;
+        min-height: 0;
+        overflow: hidden
     }
 
     .service-card-body h2 {
@@ -2714,7 +2718,7 @@ img {
     }
 
     .services-progress {
-        margin-top: 10px
+        margin: 0 auto 4px
     }
 
     .portfolio-section {

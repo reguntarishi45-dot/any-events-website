@@ -676,9 +676,9 @@ function Services() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       cards.forEach((card, i) => {
         gsap.set(card, {
-          yPercent: i === 0 ? 0 : 116,
+          yPercent: i === 0 ? 0 : 155,
           y: 0,
-          scale: i === 0 ? 1 : 1.02,
+          scale: i === 0 ? 1 : 1.01,
           opacity: 1,
         });
         const img = card.querySelector('.service-card-media img');
@@ -688,10 +688,10 @@ function Services() {
 
       const depthStyles = [
         { y: 0, scale: 1, opacity: 1 },
-        { y: -10, scale: 0.965, opacity: 0.95 },
-        { y: -19, scale: 0.93, opacity: 0.85 },
-        { y: -27, scale: 0.90, opacity: 0.68 },
-        { y: -33, scale: 0.87, opacity: 0 },
+        { y: -10, scale: 0.968, opacity: 0.96 },
+        { y: -19, scale: 0.936, opacity: 0.88 },
+        { y: -27, scale: 0.905, opacity: 0.72 },
+        { y: -33, scale: 0.875, opacity: 0 },
       ];
 
       const tl = gsap.timeline({
@@ -749,6 +749,7 @@ function Services() {
           <span className="eyebrow">SCROLL THROUGH OUR {services.length} CAPABILITIES</span>
           <span ref={counterRef}>01 / {String(services.length).padStart(2, '0')}</span>
         </div>
+        <div className="services-progress" aria-hidden="true"><span ref={barRef} /></div>
         <div className="services-deck-viewport">
           <div className="services-stack">
             {services.map((s, i) => (
@@ -776,7 +777,6 @@ function Services() {
             ))}
           </div>
         </div>
-        <div className="services-progress" aria-hidden="true"><span ref={barRef} /></div>
       </div>
     </section>
     <section className="closing-cta stack-cover"><span className="eyebrow gold">NOT SURE WHERE TO BEGIN?</span><h2>Start with the<br /><em>occasion.</em></h2><Link className="button button-gold" to="/book">Tell us about it <b>↗</b></Link></section>
