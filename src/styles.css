@@ -75,9 +75,17 @@ img {
 }
 
 .site-header.is-light .main-nav .nav-book {
-    color: #080808;
-    border-color: #9b8049;
-    background: rgba(212, 165, 44, 0.1)
+    color: #0d0b08;
+    border-color: rgba(164, 123, 10, 0.45);
+    background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%)
+}
+
+.site-header.is-light .main-nav .nav-book:hover {
+    background: linear-gradient(135deg, #f7e9c2 0%, #e7cc7e 48%, #d4a52c 100%)
+}
+
+.site-header.is-light .brand {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(155, 128, 73, 0.42)
 }
 
 .page-main {
@@ -89,15 +97,22 @@ img {
 
 .brand {
     width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    overflow: hidden;
     display: block;
-    flex: none
+    flex: none;
+    background: #000
 }
 
 .brand img {
     width: 100%;
-    aspect-ratio: 1;
+    height: 100%;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
-    border-radius: 50%
+    object-position: center;
+    border-radius: 50%;
+    image-rendering: -webkit-optimize-contrast
 }
 
 .main-nav {
@@ -139,13 +154,39 @@ img {
 }
 
 .main-nav .nav-book {
-    border: 1px solid #d4a52c9c;
-    padding: 13px 17px;
-    color: var(--champagne)
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 245, 214, 0.58);
+    background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%);
+    color: #0d0b08;
+    font-weight: 600;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
+        0 10px 26px -6px rgba(212, 165, 44, 0.4),
+        0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s cubic-bezier(.22, 1, .36, 1), background .3s
+}
+
+.main-nav .nav-book:hover {
+    background: linear-gradient(135deg, #f7e9c2 0%, #e7cc7e 48%, #d4a52c 100%);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 14px 32px -6px rgba(212, 165, 44, 0.54),
+        0 4px 12px rgba(0, 0, 0, 0.42)
 }
 
 .nav-book span {
-    margin-left: 12px
+    margin-left: 10px;
+    transition: transform .28s
+}
+
+.main-nav .nav-book:hover span {
+    transform: translate(2px, -2px)
 }
 
 .menu-toggle {
@@ -651,14 +692,29 @@ a.under-link.light span {
 }
 
 .feature-section {
+    position: relative;
     background: var(--ink);
     color: #fff;
     padding: 105px 8% 130px;
     overflow: clip
 }
 
+.feature-section::after {
+    content: '';
+    position: absolute;
+    left: -14%;
+    bottom: -140px;
+    width: clamp(320px, 54vw, 760px);
+    height: 280px;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(ellipse at 25% 100%, rgba(255, 255, 255, 0.28) 0%, rgba(232, 213, 163, 0.14) 36%, rgba(255, 255, 255, 0.04) 64%, transparent 100%)
+}
+
 .feature-head,
 .gallery-heading {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -669,9 +725,12 @@ a.under-link.light span {
     will-change: transform, opacity
 }
 
-.feature-head .eyebrow,
-.gallery-heading .eyebrow {
+.feature-head .eyebrow {
     color: #bcb5a4
+}
+
+.gallery-heading .eyebrow {
+    color: #74716b
 }
 
 .feature-head .under-link {
@@ -679,6 +738,8 @@ a.under-link.light span {
 }
 
 .feature-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1.15fr .85fr;
     gap: 24px;
@@ -693,7 +754,7 @@ a.under-link.light span {
 }
 
 .feature.large {
-    height: 570px
+    height: 570px;
 }
 
 .feature.small {
@@ -753,6 +814,18 @@ a.under-link.light span {
     overflow: clip
 }
 
+.statement-section::before {
+    content: '';
+    position: absolute;
+    left: -14%;
+    top: -140px;
+    width: clamp(320px, 54vw, 760px);
+    height: 280px;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(232, 213, 163, 0.14) 36%, rgba(255, 255, 255, 0.04) 64%, transparent 100%)
+}
+
 .statement-photo {
     height: 510px;
     position: relative;
@@ -770,7 +843,7 @@ a.under-link.light span {
 
 .statement-copy {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     margin-left: -14%;
     padding: 58px 44px;
     background: #10100ef2;
@@ -791,6 +864,7 @@ a.under-link.light span {
 
 .statement-index {
     position: absolute;
+    z-index: 4;
     right: 6%;
     bottom: 26px;
     font-size: 9px;
@@ -799,9 +873,24 @@ a.under-link.light span {
     will-change: transform, opacity
 }
 
+.statement-white-mist {
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    bottom: 0;
+    height: clamp(190px, 32vh, 320px);
+    z-index: 2;
+    pointer-events: none;
+    background:
+        radial-gradient(62% 95% at 50% 100%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.72) 28%, rgba(255, 255, 255, 0.28) 56%, rgba(255, 255, 255, 0) 88%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.62) 86%, rgba(255, 255, 255, 0.96) 100%);
+    opacity: 0;
+    will-change: opacity
+}
+
 .gallery-preview {
     position: relative;
-    background: #f1eee7;
+    background: #ffffff;
     overflow-x: clip;
     height: calc(100vh + var(--gallery-travel, 1400px));
     height: calc(100lvh + var(--gallery-travel, 1400px))
@@ -1133,10 +1222,25 @@ div.preview-pictures img {
     z-index: 1;
     background: #080808;
     color: #fff;
-    padding: 56px 8% 22px
+    padding: 56px 8% 22px;
+    overflow: clip
+}
+
+.footer::after {
+    content: '';
+    position: absolute;
+    right: -10%;
+    bottom: -70px;
+    width: clamp(280px, 46vw, 680px);
+    height: clamp(240px, 38vh, 420px);
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(ellipse at 82% 85%, rgba(255, 255, 255, 0.24) 0%, rgba(232, 213, 163, 0.13) 34%, rgba(255, 255, 255, 0.03) 64%, transparent 100%)
 }
 
 .footer-top {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 100px 1fr 64px;
     gap: 4%;
@@ -1147,7 +1251,13 @@ div.preview-pictures img {
 
 .footer-top>img {
     width: 92px;
-    border-radius: 50%
+    height: 92px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 50%;
+    background: #000;
+    image-rendering: -webkit-optimize-contrast
 }
 
 .footer-top h2 {
@@ -1178,6 +1288,8 @@ div.preview-pictures img {
 }
 
 .footer-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px;
@@ -1281,6 +1393,8 @@ div.preview-pictures img {
 }
 
 .footer-bottom {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1922,18 +2036,35 @@ div.preview-pictures img {
 }
 
 .booking-wrap {
+    position: relative;
     background: #161513;
     color: white;
     padding: 80px 12% 100px;
     display: grid;
     grid-template-columns: .72fr 1.4fr;
-    gap: 13%
+    gap: 13%;
+    overflow: clip
+}
+
+.booking-wrap::after {
+    content: '';
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    top: 0;
+    height: clamp(190px, 28vh, 280px);
+    pointer-events: none;
+    z-index: 1;
+    background:
+        radial-gradient(68% 95% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(255, 255, 255, 0.02) 70%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 55%, transparent 100%)
 }
 
 .booking-aside {
     align-self: start;
     position: sticky;
-    top: 30px
+    top: 30px;
+    z-index: 2
 }
 
 .booking-aside .eyebrow {
@@ -1985,6 +2116,8 @@ div.preview-pictures img {
 }
 
 .booking-form {
+    position: relative;
+    z-index: 2;
     max-width: 680px
 }
 
@@ -2451,11 +2584,14 @@ div.preview-pictures img {
     }
 
     .main-nav .nav-book {
-        padding: 11px
+        padding: 11px;
+        border-radius: 40px;
+        padding: 20px
     }
 
     .brand {
-        width: 58px
+        width: 58px;
+        height: 58px
     }
 
     .intro-section {
@@ -2482,6 +2618,7 @@ div.preview-pictures img {
 
     .brand {
         width: 53px;
+        height: 53px;
         position: relative;
         z-index: 2
     }
@@ -2535,9 +2672,9 @@ div.preview-pictures img {
 
     .site-header.is-light .main-nav .nav-book,
     .main-nav .nav-book {
-        color: var(--champagne);
-        border-color: #d4a52c9c;
-        background: transparent
+        color: #0d0b08;
+        border-color: rgba(255, 245, 214, 0.58);
+        background: linear-gradient(135deg, #a47b0a 0%, #dfc06c 48%, #c99824 100%)
     }
 
     .main-nav {
@@ -2861,7 +2998,8 @@ div.preview-pictures img {
     }
 
     .footer-top>img {
-        width: 54px
+        width: 54px;
+        height: 54px
     }
 
     .footer-top h2 {
@@ -3244,7 +3382,8 @@ div.preview-pictures img {
     }
 
     .footer-top>img {
-        width: 54px
+        width: 54px;
+        height: 54px
     }
 
     .footer-top h2 {

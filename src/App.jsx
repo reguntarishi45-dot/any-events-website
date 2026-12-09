@@ -394,6 +394,25 @@ function Home() {
           }
         },
       });
+
+      if (statementEl) {
+        const whiteMist = statementEl.querySelector('.statement-white-mist');
+        const indexTag = statementEl.querySelector('.statement-index');
+        const isTouchOrCompact = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)').matches;
+        const mistTrigger = {
+          trigger: statementEl,
+          start: 'bottom 88%',
+          end: 'bottom 8%',
+          scrub: isTouchOrCompact ? true : 0.3,
+          invalidateOnRefresh: true,
+        };
+        if (whiteMist) {
+          gsap.fromTo(whiteMist, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: mistTrigger });
+        }
+        if (indexTag) {
+          gsap.fromTo(indexTag, { color: '#aaaaaa' }, { color: '#5a564f', ease: 'none', scrollTrigger: mistTrigger });
+        }
+      }
     });
 
     mm.add('(max-width: 760px) and (prefers-reduced-motion: no-preference)', () => {
@@ -571,7 +590,7 @@ function Home() {
       </section>
     </div>
     <section className="feature-section" ref={featureRef}><div className="feature-head"><span className="eyebrow">MADE FOR THE MOMENT</span><Link className="under-link" to="/services">All services <span>↗</span></Link></div><div className="feature-grid"><Link to="/services?event=Engagements%20%26%20Weddings" className="feature large"><Photo src="/assets/floral-celebration.jpg" alt="Pastel flowers and golden sculptural details at a celebration" /><div><span>01 — THE GATHERING</span><h3>Weddings<br />&amp; engagements</h3></div></Link><Link to="/services?event=Birthday%20Party%20Celebrations" className="feature small"><Photo src="/assets/birthday-display.jpg" alt="Dramatic red and black birthday decor" /><div><span>02 — THE BIG DAY</span><h3>Birthday<br />celebrations</h3></div></Link></div></section>
-    <section className="statement-section" ref={statementRef}><div className="statement-photo"><Photo src="/assets/garden-stage.jpg" alt="Garden stage dressed with flowers and warm lights" /></div><div className="statement-copy"><span className="eyebrow gold">THE A'N Y APPROACH</span><h2>Details make<br />the <em>difference.</em></h2><p>Planning, decoration, flowers, lighting, sound, entertainment and catering—thoughtfully brought together for your celebration.</p><Link className="button button-outline" to="/difference">Discover our approach <b>↗</b></Link></div><span className="statement-index">A'N Y · 02</span></section>
+    <section className="statement-section" ref={statementRef}><div className="statement-photo"><Photo src="/assets/garden-stage.jpg" alt="Garden stage dressed with flowers and warm lights" /></div><div className="statement-copy"><span className="eyebrow gold">THE A'N Y APPROACH</span><h2>Details make<br />the <em>difference.</em></h2><p>Planning, decoration, flowers, lighting, sound, entertainment and catering—thoughtfully brought together for your celebration.</p><Link className="button button-outline" to="/difference">Discover our approach <b>↗</b></Link></div><span className="statement-index">A'N Y · 02</span><div className="statement-white-mist" aria-hidden="true" /></section>
     <GalleryPreview />
     <ReelsShowcase />
     <section className="service-strip ivory"><div className="service-strip-head"><span className="eyebrow">THE POSSIBILITIES</span><h2>One celebration.<br /><em>Many thoughtful details.</em></h2><Link className="under-link" to="/services">Explore all services <span>↗</span></Link></div><div className="service-list">{services.slice(0, 5).map((s, i) => <Link key={s.id} to={`/book?event=${encodeURIComponent(s.title)}`}><span>0{i + 1}</span><b>{s.title}</b><span>↗</span></Link>)}</div></section>
@@ -606,8 +625,31 @@ function GalleryPreview() {
     ro.observe(trackEl);
     syncTravel();
 
+    const headingEl = sectionEl.querySelector('.gallery-heading');
+    const eyebrowEl = headingEl?.querySelector('.eyebrow');
+    const titleEl = headingEl?.querySelector('h2');
+    const accentEl = titleEl?.querySelector('em');
+    const linkEl = headingEl?.querySelector('.under-link');
+    const progressEl = sectionEl.querySelector('.gallery-progress');
+
+    const isTouchOrCompact = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)').matches;
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const bgTrigger = {
+        trigger: sectionEl,
+        start: 'top 88%',
+        end: 'top 8%',
+        scrub: isTouchOrCompact ? true : 0.3,
+        invalidateOnRefresh: true,
+      };
+
+      gsap.fromTo(sectionEl, { backgroundColor: '#080808' }, { backgroundColor: '#ffffff', ease: 'none', scrollTrigger: bgTrigger });
+      if (eyebrowEl) gsap.fromTo(eyebrowEl, { color: '#bcb5a4' }, { color: '#74716b', ease: 'none', scrollTrigger: bgTrigger });
+      if (titleEl) gsap.fromTo(titleEl, { color: '#ffffff' }, { color: '#080808', ease: 'none', scrollTrigger: bgTrigger });
+      if (accentEl) gsap.fromTo(accentEl, { color: '#e8d5a3' }, { color: '#9b8049', ease: 'none', scrollTrigger: bgTrigger });
+      if (linkEl) gsap.fromTo(linkEl, { color: '#ffffff' }, { color: '#080808', ease: 'none', scrollTrigger: bgTrigger });
+      if (progressEl) gsap.fromTo(progressEl, { backgroundColor: '#2c2a26' }, { backgroundColor: '#d5cdbe', ease: 'none', scrollTrigger: bgTrigger });
+
       gsap.fromTo(trackEl, { x: 0 }, {
         x: () => -getTravel(),
         ease: 'none',
@@ -989,11 +1031,76 @@ function Lightbox({ item, items, onClose }) {
 
 function Portfolio() {
   usePage('Our Work');
-  const pageRef = useRef(null);
+  const gridRef = useRef(null);
   const filters = ['All', 'Weddings', 'Birthdays', 'Engagements', 'Haldi & Mehendi', 'Decorations', 'Floral & Stage']; const [filter, setFilter] = useState('All'); const [selected, setSelected] = useState(null);
   const filtered = useMemo(() => filter === 'All' ? gallery : gallery.filter(x => x.category === filter), [filter]);
-  usePageScrollEffects(pageRef, [filter]);
-  return <div ref={pageRef}><PageIntro kicker="A VISUAL JOURNAL" title={<>Settings for<br /><em>celebrating.</em></>} lead="A selection of supplied event photographs showcasing our stage installations, floral artistry, and birthday setups." /><section className="portfolio-section"><div className="filter-row" role="group" aria-label="Filter photographs">{filters.map(x => <button key={x} onClick={() => setFilter(x)} className={filter === x ? 'selected' : ''} aria-pressed={filter === x}>{x}</button>)}</div><div className="portfolio-grid">{filtered.map((item, i) => <button key={item.id} className={`portfolio-item item-${i % 4}`} data-scrub-media="true" onClick={() => setSelected(item)} aria-label={`Open ${item.caption}`}><Photo src={item.image} alt={item.alt} /><span><b>{item.category}</b><i>↗</i></span></button>)}</div>{filtered.length === 0 && <p className="empty-state">No supplied photographs in this category yet — reach out on Instagram {business.socials.instagramHandle} for recent setups.</p>}<p className="portfolio-note">More celebration reels and setups are shared regularly on Instagram <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">{business.socials.instagramHandle}</a>.</p></section>{selected && <Lightbox item={selected} items={filtered} onClose={() => setSelected(null)} />}</div>;
+
+  useEffect(() => {
+    const gridEl = gridRef.current;
+    if (!gridEl) return;
+
+    const cards = gsap.utils.toArray('.portfolio-item', gridEl);
+    if (!cards.length) return;
+
+    const isTouchOrCompact = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)').matches;
+    const scrubVal = isTouchOrCompact ? true : 0.35;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      cards.forEach((card, i) => {
+        const isLeft = i % 2 === 0;
+        const img = card.querySelector('img');
+
+        gsap.fromTo(
+          card,
+          {
+            x: isTouchOrCompact ? (isLeft ? -16 : 16) : (isLeft ? -22 : 22),
+            y: isLeft ? 40 : 62,
+            scale: 0.92,
+            opacity: 0.25,
+          },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 95%',
+              end: 'top 54%',
+              scrub: scrubVal,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+
+        if (img) {
+          gsap.fromTo(
+            img,
+            { yPercent: -8, scale: 1.13 },
+            {
+              yPercent: 8,
+              scale: 1.01,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: scrubVal,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+        }
+      });
+    });
+
+    ScrollTrigger.refresh();
+    return () => mm.revert();
+  }, [filter, filtered.length]);
+
+  return <div><PageIntro kicker="A VISUAL JOURNAL" title={<>Settings for<br /><em>celebrating.</em></>} lead="A selection of supplied event photographs showcasing our stage installations, floral artistry, and birthday setups." /><section className="portfolio-section"><div className="filter-row" role="group" aria-label="Filter photographs">{filters.map(x => <button key={x} onClick={() => setFilter(x)} className={filter === x ? 'selected' : ''} aria-pressed={filter === x}>{x}</button>)}</div><div className="portfolio-grid" ref={gridRef}>{filtered.map((item, i) => <button key={item.id} className={`portfolio-item item-${i % 4}`} onClick={() => setSelected(item)} aria-label={`Open ${item.caption}`}><Photo src={item.image} alt={item.alt} /><span><b>{item.category}</b><i>↗</i></span></button>)}</div>{filtered.length === 0 && <p className="empty-state">No supplied photographs in this category yet — reach out on Instagram {business.socials.instagramHandle} for recent setups.</p>}<p className="portfolio-note">More celebration reels and setups are shared regularly on Instagram <a href={business.socials.instagram} target="_blank" rel="noopener noreferrer">{business.socials.instagramHandle}</a>.</p></section>{selected && <Lightbox item={selected} items={filtered} onClose={() => setSelected(null)} />}</div>;
 }
 
 function DifferenceBlock() {
