@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 
 :root {
     --ink: #080808;
@@ -10,6 +10,7 @@
     --white: #fff;
     --muted: #8c8982;
     --serif: 'Playfair Display', Georgia, serif;
+    --luxury: 'Cinzel', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
     --sans: 'DM Sans', Arial, sans-serif
 }
 
@@ -320,6 +321,47 @@ img {
 
 .eyebrow.gold {
     color: var(--champagne)
+}
+
+.hero-brand-kicker {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .28em;
+    font-family: var(--luxury);
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: .24em;
+    text-shadow: none
+}
+
+.hero-brand-kicker .brand-a {
+    background: linear-gradient(135deg, #fff6d9 0%, #ebd28c 45%, #d4a52c 80%, #b48014 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 6px rgba(212, 165, 44, 0.35))
+}
+
+.hero-brand-kicker .brand-n {
+    font-family: 'Cormorant Garamond', var(--serif);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.18em;
+    letter-spacing: .02em;
+    margin-left: -.16em;
+    margin-right: -.12em;
+    color: #e8c768
+}
+
+.hero-brand-kicker .brand-y {
+    color: #ffffff;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.35)
+}
+
+.hero-brand-kicker .brand-events {
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: .26em
 }
 
 .page-intro h1,
@@ -694,7 +736,7 @@ a.under-link.light span {
 .feature-section {
     background: var(--ink);
     color: #fff;
-    padding: 105px 8% 130px;
+    padding: 105px 8% 82px;
     overflow: clip
 }
 
@@ -786,6 +828,140 @@ a.under-link.light span {
     font-size: clamp(30px, 3.6vw, 50px)
 }
 
+.brand-ribbon {
+    position: relative;
+    background: #080808;
+    color: #fff;
+    padding: 64px 0 68px;
+    overflow: hidden;
+    border-top: 1px solid rgba(212, 165, 44, 0.16);
+    border-bottom: 1px solid rgba(212, 165, 44, 0.16)
+}
+
+.brand-ribbon::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(86vw, 960px);
+    height: 100%;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(212, 165, 44, 0.11) 0%, rgba(232, 213, 163, 0.04) 55%, rgba(212, 165, 44, 0) 100%)
+}
+
+.brand-ribbon-crest {
+    position: relative;
+    z-index: 2;
+    max-width: 1220px;
+    margin: 0 auto 32px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    will-change: transform, opacity
+}
+
+.brand-ribbon-crest .crest-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 165, 44, 0.48), transparent)
+}
+
+.brand-ribbon-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.48em;
+    font: 500 clamp(14px, 1.55vw, 22px)/1.3 var(--luxury);
+    letter-spacing: .28em;
+    white-space: nowrap
+}
+
+.brand-ribbon-title .crest-gold {
+    background: linear-gradient(135deg, #fff6d9 0%, #ebd28c 44%, #d4a52c 76%, #b48014 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 12px rgba(212, 165, 44, 0.25))
+}
+
+.brand-ribbon-title .crest-white {
+    color: #ffffff;
+    text-shadow: 0 2px 18px rgba(255, 255, 255, 0.26)
+}
+
+.brand-ribbon-title .crest-amp {
+    font-family: 'Cormorant Garamond', var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.24em;
+    color: var(--champagne);
+    letter-spacing: .04em
+}
+
+.brand-ribbon-title .crest-dot {
+    font-style: normal;
+    color: var(--gold);
+    letter-spacing: 0
+}
+
+.brand-ribbon-stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2vw, 24px);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)
+}
+
+.brand-ribbon-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: clamp(18px, 2.8vw, 38px);
+    width: max-content;
+    margin: 0 auto;
+    font: 400 clamp(40px, 6.2vw, 92px)/1.02 var(--serif);
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    will-change: transform
+}
+
+.brand-ribbon-line .tone-white {
+    color: #ffffff;
+    text-shadow: 0 6px 26px rgba(0, 0, 0, 0.5)
+}
+
+.brand-ribbon-line .tone-gold {
+    font-style: italic;
+    font-weight: 400;
+    background: linear-gradient(135deg, #fff3cf 0%, #ead18a 42%, #d4a52c 76%, #b88416 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 4px
+}
+
+.brand-ribbon-line .tone-outline {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(232, 213, 163, 0.56);
+    padding-right: 4px
+}
+
+.brand-ribbon-line i {
+    font-style: normal;
+    font-size: .3em;
+    color: var(--gold);
+    opacity: .85;
+    transform: translateY(-0.32em);
+    display: inline-block
+}
+
 .statement-section {
     background: #080808;
     color: #fff;
@@ -794,7 +970,7 @@ a.under-link.light span {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-    padding: 100px 10%;
+    padding: 76px 10% 100px;
     gap: 8%;
     overflow: clip
 }
@@ -2783,6 +2959,11 @@ div.preview-pictures img {
         font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
+    .hero-copy .hero-brand-kicker {
+        font-size: 10px;
+        font-family: var(--luxury)
+    }
+
     span.eyebrow.gold {
         color: gold;
     }
@@ -2848,7 +3029,34 @@ div.preview-pictures img {
     }
 
     .feature-section {
-        padding: 75px 6% 88px
+        padding: 75px 6% 54px
+    }
+
+    .brand-ribbon {
+        padding: 44px 0 48px
+    }
+
+    .brand-ribbon-crest {
+        margin-bottom: 22px;
+        gap: 10px;
+        padding: 0 5%
+    }
+
+    .brand-ribbon-title {
+        font-size: clamp(10px, 2.9vw, 14px);
+        letter-spacing: .18em;
+        gap: .36em
+    }
+
+    .brand-ribbon-stage {
+        gap: 12px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)
+    }
+
+    .brand-ribbon-line {
+        font-size: clamp(32px, 10vw, 50px);
+        gap: 14px
     }
 
     .feature-head {
@@ -2877,7 +3085,7 @@ div.preview-pictures img {
     }
 
     .statement-section {
-        padding: 70px 6% 85px;
+        padding: 52px 6% 85px;
         grid-template-columns: 1fr;
         gap: 0;
         min-height: 0

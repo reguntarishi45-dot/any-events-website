@@ -289,6 +289,7 @@ function Home() {
   const frameBoxRef = useRef(null);
   const canvasRef = useRef(null);
   const featureRef = useRef(null);
+  const ribbonRef = useRef(null);
   const statementRef = useRef(null);
 
   useEffect(() => {
@@ -296,6 +297,7 @@ function Home() {
     const frameBoxEl = frameBoxRef.current;
     const canvas = canvasRef.current;
     const featureEl = featureRef.current;
+    const ribbonEl = ribbonRef.current;
     const statementEl = statementRef.current;
     if (!storyEl || !frameBoxEl || !canvas) return;
 
@@ -394,6 +396,33 @@ function Home() {
           }
         },
       });
+
+      if (ribbonEl) {
+        const isTouchOrCompact = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)').matches;
+        const ribbonScrub = isTouchOrCompact ? true : 0.45;
+        const rowA = ribbonEl.querySelector('.brand-ribbon-line.is-forward');
+        const rowB = ribbonEl.querySelector('.brand-ribbon-line.is-reverse');
+        const crest = ribbonEl.querySelector('.brand-ribbon-crest');
+
+        if (crest) {
+          gsap.fromTo(crest, { opacity: 0.25, scale: 0.96 }, {
+            opacity: 1, scale: 1, ease: 'none',
+            scrollTrigger: { trigger: ribbonEl, start: 'top 92%', end: 'top 52%', scrub: ribbonScrub },
+          });
+        }
+        if (rowA) {
+          gsap.fromTo(rowA, { xPercent: -7 }, {
+            xPercent: 3, ease: 'none',
+            scrollTrigger: { trigger: ribbonEl, start: 'top bottom', end: 'bottom top', scrub: ribbonScrub },
+          });
+        }
+        if (rowB) {
+          gsap.fromTo(rowB, { xPercent: 3 }, {
+            xPercent: -7, ease: 'none',
+            scrollTrigger: { trigger: ribbonEl, start: 'top bottom', end: 'bottom top', scrub: ribbonScrub },
+          });
+        }
+      }
 
       if (statementEl) {
         const whiteMist = statementEl.querySelector('.statement-white-mist');
@@ -580,7 +609,7 @@ function Home() {
         </div>
       </div>
       <section className="hero">
-        <div className="hero-copy"><span className="eyebrow gold">A'nY Events </span><h1>We make every<br /><em>celebration</em><br />special.</h1><p>From intimate gatherings to grand celebrations, we bring every detail together to create memorable experiences.</p><div className="hero-actions"><Link className="button button-gold hero-cta" to="/book"><span>Plan your event</span><b aria-hidden="true">↗</b></Link><Link className="text-link" to="/services">Explore our world <span>↓</span></Link></div></div>
+        <div className="hero-copy"><span className="eyebrow hero-brand-kicker"><span className="brand-a">A</span><em className="brand-n">’n</em><span className="brand-y">Y</span> <span className="brand-events">Events</span></span><h1>We make every<br /><em>celebration</em><br />special.</h1><p>From intimate gatherings to grand celebrations, we bring every detail together to create memorable experiences.</p><div className="hero-actions"><Link className="button button-gold hero-cta" to="/book"><span>Plan your event</span><b aria-hidden="true">↗</b></Link><Link className="text-link" to="/services">Explore our world <span>↓</span></Link></div></div>
 
         <div className="hero-bottom"><span></span></div>
       </section>
@@ -590,6 +619,39 @@ function Home() {
       </section>
     </div>
     <section className="feature-section" ref={featureRef}><div className="feature-head"><span className="eyebrow">MADE FOR THE MOMENT</span><Link className="under-link" to="/services">All services <span>↗</span></Link></div><div className="feature-grid"><Link to="/services?event=Engagements%20%26%20Weddings" className="feature large"><Photo src="/assets/floral-celebration.jpg" alt="Pastel flowers and golden sculptural details at a celebration" /><div><span>01 — THE GATHERING</span><h3>Weddings<br />&amp; engagements</h3></div></Link><Link to="/services?event=Birthday%20Party%20Celebrations" className="feature small"><Photo src="/assets/birthday-display.jpg" alt="Dramatic red and black birthday decor" /><div><span>02 — THE BIG DAY</span><h3>Birthday<br />celebrations</h3></div></Link></div></section>
+    <section className="brand-ribbon" ref={ribbonRef} aria-label="A'nY Events craft and promise">
+      <div className="brand-ribbon-crest">
+        <span className="crest-rule" aria-hidden="true" />
+        <p className="brand-ribbon-title">
+          <span className="crest-gold">AN ELITE</span>
+          <em className="crest-amp">&amp;</em>
+          <span className="crest-white">ELEGANT</span>
+          <i className="crest-dot" aria-hidden="true">·</i>
+          <span className="crest-gold">HYDERABAD</span>
+        </p>
+        <span className="crest-rule" aria-hidden="true" />
+      </div>
+      <div className="brand-ribbon-stage">
+        <div className="brand-ribbon-line is-forward">
+          <span className="tone-white">THE ART OF</span>
+          <i aria-hidden="true">✦</i>
+          <em className="tone-gold">Extraordinary</em>
+          <i aria-hidden="true">✦</i>
+          <span className="tone-outline">Celebrations</span>
+          <i aria-hidden="true">✦</i>
+          <span className="tone-white">A'nY EVENTS</span>
+        </div>
+        <div className="brand-ribbon-line is-reverse">
+          <span className="tone-outline">Dream It</span>
+          <i aria-hidden="true">✦</i>
+          <em className="tone-gold">We Plan It</em>
+          <i aria-hidden="true">✦</i>
+          <span className="tone-white">YOU ENJOY IT</span>
+          <i aria-hidden="true">✦</i>
+          <em className="tone-gold">Crafted With Grace</em>
+        </div>
+      </div>
+    </section>
     <section className="statement-section" ref={statementRef}><div className="statement-photo"><Photo src="/assets/garden-stage.jpg" alt="Garden stage dressed with flowers and warm lights" /></div><div className="statement-copy"><span className="eyebrow gold">THE A'N Y APPROACH</span><h2>Details make<br />the <em>difference.</em></h2><p>Planning, decoration, flowers, lighting, sound, entertainment and catering—thoughtfully brought together for your celebration.</p><Link className="button button-outline" to="/difference">Discover our approach <b>↗</b></Link></div><span className="statement-index">A'N Y · 02</span><div className="statement-white-mist" aria-hidden="true" /></section>
     <GalleryPreview />
     <ReelsShowcase />
